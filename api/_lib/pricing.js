@@ -1,5 +1,5 @@
 /* ============================================================
-   api/lib/pricing.js -- BryTech Solutions
+   api/_lib/pricing.js -- BryTech Solutions
    ------------------------------------------------------------
    Pricing Engine — Motor interno de cotización.
 
@@ -7,11 +7,8 @@
    fuente de verdad para estimar el costo de un proyecto.
 
    ARQUITECTURA:
-     Frontend →  POST /api/quote  →  quote.js  →  pricing.js
-                                                       ↓
-                                              Calcula estimado
-                                                       ↓
-     Frontend ← { min, max, currency, requiresManualReview }
+     api/lead.js  →  _lib/analyze.js  →  pricing.js  (solo servidor)
+     El cliente solo recibe el rango { min, max } por correo.
 
    REGLAS CLAVE:
      - La tarifa por hora (HOURLY_RATE) nunca se expone al frontend.

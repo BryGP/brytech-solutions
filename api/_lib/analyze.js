@@ -1,67 +1,31 @@
 /* ============================================================
-   api/chat.js -- BryTech Solutions
+   api/_lib/analyze.js -- BryTech Solutions
    ------------------------------------------------------------
-   Vercel Serverless Function — Chatbot IA / Interpretador de
-   Requerimientos.
+   Módulo interno (NO es endpoint): Interpretador de requerimientos.
 
-   RESPONSABILIDAD DE ESTE ENDPOINT:
-     Recibir texto libre del usuario, enviarlo a OpenAI con un
-     system prompt que instruye al modelo a responder SOLO con
-     JSON estructurado, validar esa respuesta y pasarla al
-     Pricing Engine para obtener un estimado de precio.
+   Antes era el endpoint público /api/chat. Se movió a _lib/
+   (Vercel no publica como ruta lo que está en carpetas con "_")
+   para que solo el servidor pueda usarlo y nadie gaste el saldo
+   de OpenAI llamándolo directo.
 
-   ARQUITECTURA (regla estricta):
+   FLUJO:
      OpenAI interpreta texto → estructura de requerimientos
           ↓
      Backend valida la estructura (projectType, features, etc.)
           ↓
      Pricing Engine calcula el estimado
-          ↓
-     Respuesta combinada al frontend
 
    LO QUE OPENAI NUNCA HACE:
      - Inventar un precio.
      - Decidir el costo del proyecto.
-     - Ver la tarifa interna ($350 MXN/hr).
+     - Ver la tarifa interna.
 
-   ── Especificación HTTP ──────────────────────────────────────
-   Método:   POST
-   Endpoint: /api/chat
-   Headers:  Content-Type: application/json
-   Body:     { "message": string }
+   Uso:  const { interpretation, estimate } = await analyzeRequirement(texto);
 
-   Response (200):
-     {
-       "interpretation": {
-         "projectType":        string,
-         "features":           string[],
-         "complexity":         string,
-         "summary":            string,
-         "missingInformation": string[]
-       },
-       "estimate": {
-         "estimatedMin":         number,
-         "estimatedMax":         number,
-         "currency":             "MXN",
-         "estimatedHoursMin":    number,
-         "estimatedHoursMax":    number,
-         "requiresManualReview": true,
-         "unknownFeatures":      string[]
-       }
-     }
-
-   ── Variables de entorno requeridas ─────────────────────────
-   OPENAI_API_KEY — Clave secreta de OpenAI.
-     Configurar en Vercel Dashboard → Project Settings → Env Vars.
-     Nunca incluir en código fuente ni en el frontend.
-
-   Si la variable no está definida en local, el endpoint responde
-   con { "error": "OPENAI_API_KEY no configurada" } (503).
-
-   (c) 2026 BryTech Solutions -- bryanalejandroprog17@gmail.com
+   Variables de entorno:  OPENAI_API_KEY
    ============================================================ */
 
-import { calculateQuote, getCatalog } from './lib/pricing.js';
+import { calculateQuote, getCatalog } from './pricing.js';
 
 /* ── System Prompt ──────────────────────────────────────────── */
 
@@ -824,6 +788,7 @@ async function callOpenAI(userMessage, apiKey) {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${apiKey}`,
     },
+    signal: AbortSignal.timeout(25_000), // No dejar colgada la función si OpenAI tarda
     body: JSON.stringify({
       model: 'gpt-4o-mini',
       temperature: 0.2,           // Baja temperatura = respuestas más consistentes
@@ -1123,91 +1088,51 @@ function validateInterpretation(interpretation, message = '') {
   };
 }
 
-/* ── Handler ────────────────────────────────────────────────── */
+/* ── Función pública ────────────────────────────────────────── */
 
-export default async function handler(req, res) {
+/**
+ * Analiza la descripción de un proyecto y devuelve interpretación + estimado.
+ * Ya NO es un endpoint público: solo la llama api/lead.js desde el servidor,
+ * así nadie puede consumir tu saldo de OpenAI llamando /api/chat directo.
+ *
+ * @param {string} message — Descripción escrita por el cliente
+ * @returns {Promise<{interpretation: Object, estimate: Object}>}
+ * @throws {Error} si falta la API key, OpenAI falla o la respuesta es inválida
+ */
+export async function analyzeRequirement(message) {
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) throw new Error('OPENAI_API_KEY no configurada');
 
-  // Solo aceptamos POST.
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Método no permitido. Usa POST.' });
+  const text = String(message ?? '').trim();
+  if (text.length < 10) throw new Error('Descripción demasiado corta para analizar');
+
+  // ── Paso 1: OpenAI interpreta el requerimiento ──────────────
+  const rawInterpretation = await callOpenAI(text, apiKey);
+
+  // ── Paso 2: Backend valida la respuesta de OpenAI ───────────
+  const { valid, errors, cleaned } = validateInterpretation(rawInterpretation, text);
+  if (!valid) {
+    throw new Error(`Respuesta inválida de OpenAI: ${errors.join('; ')}`);
   }
 
-  const { message } = req.body ?? {};
+  // ── Paso 3: Pricing Engine calcula el estimado ──────────────
+  const estimate = calculateQuote({
+    projectType: cleaned.projectType,
+    features: cleaned.features,
+    complexity: cleaned.complexity,
+  });
 
-  // Validar input.
-  if (!message || typeof message !== 'string' || message.trim().length === 0) {
-    return res.status(400).json({
-      error: 'El campo "message" es requerido.',
-    });
-  }
-
-  // Detectar placeholders sin resolver.
-  if (/{{[^{}]+}}/.test(message)) {
-    return res.status(400).json({
-      error: 'El mensaje contiene variables sin resolver.',
-    });
-  }
-
-  if (message.trim().length < 10) {
-    return res.status(400).json({
-      error: 'Describe tu proyecto con más detalle (mínimo 10 caracteres).',
-    });
-  }
-
-  if (message.length > 2000) {
-    return res.status(400).json({
-      error: 'El mensaje no puede superar 2000 caracteres.',
-    });
-  }
-
-  // Verificar API key.
-  const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-  if (!OPENAI_API_KEY) {
-    return res.status(503).json({
-      error: 'OPENAI_API_KEY no está configurada en las variables de entorno.',
-      hint: 'Agrega OPENAI_API_KEY en Vercel Dashboard → Project Settings → Env Vars.',
-    });
-  }
-
-  try {
-    // ── Paso 1: OpenAI interpreta el requerimiento ────────────
-    const rawInterpretation = await callOpenAI(message.trim(), OPENAI_API_KEY);
-
-    // ── Paso 2: Backend valida la respuesta de OpenAI ─────────
-    const { valid, errors, cleaned } = validateInterpretation(rawInterpretation, message.trim());
-
-    if (!valid) {
-      console.error('[chat.js] Respuesta inválida de OpenAI:', errors, rawInterpretation);
-      return res.status(502).json({
-        error: 'La IA no pudo interpretar el requerimiento correctamente.',
-        details: errors,
-      });
-    }
-
-    // ── Paso 3: Pricing Engine calcula el estimado ────────────
-    const estimate = calculateQuote({
+  return {
+    interpretation: {
       projectType: cleaned.projectType,
       features: cleaned.features,
+      futureFeatures: cleaned.futureFeatures,
+      undecidedFeatures: cleaned.undecidedFeatures,
+      knownInformation: cleaned.knownInformation,
       complexity: cleaned.complexity,
-    });
-
-    // ── Paso 4: Respuesta combinada ───────────────────────────
-    return res.status(200).json({
-      interpretation: {
-        projectType: cleaned.projectType,
-        features: cleaned.features,
-        futureFeatures: cleaned.futureFeatures,
-        undecidedFeatures: cleaned.undecidedFeatures,
-        knownInformation: cleaned.knownInformation,
-        complexity: cleaned.complexity,
-        summary: cleaned.summary,
-        missingInformation: cleaned.missingInformation,
-      },
-      estimate,
-    });
-
-  } catch (error) {
-    console.error('[chat.js] Error:', error.message);
-    return res.status(500).json({ error: 'Error interno del servidor.', detail: error.message });
-  }
+      summary: cleaned.summary,
+      missingInformation: cleaned.missingInformation,
+    },
+    estimate,
+  };
 }

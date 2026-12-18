@@ -1,117 +1,190 @@
 /* ============================================================
    api/lead.js -- BryTech Solutions
    ------------------------------------------------------------
-   Vercel Serverless Function — Lead Ingestion & Webhook Proxy.
+   Único endpoint público del formulario de contacto (v2.1).
 
-   RESPONSABILIDAD:
-     Recibe los datos del formulario de contacto desde el frontend
-     y los reenvía de forma segura al Webhook de Make.com usando
-     la variable de entorno MAKE_WEBHOOK_URL.
+   FLUJO (ya sin Make.com):
+     Navegador ── POST /api/lead ──▶ candados (ver abajo)
+                                       │ responde 200 de inmediato
+                                       ▼ en segundo plano (waitUntil)
+                             OpenAI analiza la descripción (+ Pricing Engine)
+                                       ├─▶ Google Sheets: fila nueva
+                                       ├─▶ EmailJS: aviso para Bryan con el análisis
+                                       └─▶ EmailJS: confirmación al cliente
+                                                    (con rango preliminar si aplica)
 
-   ARQUITECTURA DE SEGURIDAD:
-     Frontend (Navegador)
-          ↓ POST /api/lead (ruta interna relativa)
-     Vercel Serverless Function (Backend seguro)
-          ↓ Lee MAKE_WEBHOOK_URL de process.env
-     Make.com Webhook (Oculto al cliente y no visible en bundle JS)
-          ↓
-     Escenario Make (OpenAI → Sheets → Gmail)
+   CANDADOS, en orden (el más barato primero):
+     1. Solo POST con Content-Type JSON.
+     2. Origen permitido (solo el dominio del sitio).
+     3. Honeypot: si un bot llena el campo oculto, fingimos éxito.
+     4. Rate limit por IP y global (memoria de la instancia).
+     5. Validación estricta de campos.
+     6. Rate limit por email.
+     7. Cloudflare Turnstile verificado en el servidor.
+     Solo si pasa todo se gasta OpenAI / Sheets / EmailJS.
 
-   ── Especificación HTTP ──────────────────────────────────────
-   Método:   POST
-   Endpoint: /api/lead
-   Headers:  Content-Type: application/json
    Body:
-     {
-       "nombre":      string,
-       "email":       string,
-       "telefono":    string,
-       "servicio":    string,
-       "descripcion": string
-     }
+     { nombre, email, telefono?, servicio, descripcion,
+       website (honeypot, debe ir vacío), turnstileToken }
 
-   Response (200):
-     { "status": "success", "message": "Lead enviado a Make correctamente." }
-
-   ── Variables de entorno requeridas ─────────────────────────
-   MAKE_WEBHOOK_URL — URL secreta del webhook de Make.com.
-     Configurar en .env.local (local) y en Vercel Dashboard (prod).
-
-   (c) 2026 BryTech Solutions -- bryanalejandroprog17@gmail.com
+   Respuestas: 200 ok · 400 datos · 403 origen/anti-bot ·
+               405 método · 415 tipo · 429 límite · 503 sin configurar
    ============================================================ */
 
+import { waitUntil } from '@vercel/functions';
+import {
+  isAllowedOrigin, clientIp, verifyTurnstile, rateLimit, validateLead,
+} from './_lib/security.js';
+import { analyzeRequirement } from './_lib/analyze.js';
+import { appendRow } from './_lib/sheets.js';
+import { sendTemplate } from './_lib/email.js';
+
+/** Servicios en los que se analiza con IA. */
+const AI_SERVICES = new Set(['Desarrollo de Software', 'Otro']);
+/** Servicios en los que el cliente recibe un rango preliminar. */
+const ESTIMATE_SERVICES = new Set(['Desarrollo de Software']);
+
+const fmt = (n) => Number(n).toLocaleString('es-MX', { maximumFractionDigits: 0 });
+
+function deny(res, status, message) {
+  return res.status(status).json({ status: 'error', message });
+}
+
 export default async function handler(req, res) {
-  // Solo permitimos método POST
+  res.setHeader('Cache-Control', 'no-store');
+
+  // 1. Método y tipo de contenido
   if (req.method !== 'POST') {
-    return res.status(405).json({
-      status: 'error',
-      message: `Método ${req.method} no permitido. Usa POST.`,
-    });
+    res.setHeader('Allow', 'POST');
+    return deny(res, 405, 'Método no permitido.');
+  }
+  if (!String(req.headers['content-type'] ?? '').startsWith('application/json')) {
+    return deny(res, 415, 'Content-Type debe ser application/json.');
   }
 
-  const {
-    nombre,
-    email,
-    telefono,
-    servicio,
-    descripcion,
-  } = req.body ?? {};
-
-  // Validaciones básicas de entrada
-  if (!nombre || !email || !descripcion) {
-    return res.status(400).json({
-      status: 'error',
-      message: 'Los campos "nombre", "email" y "descripcion" son obligatorios.',
-    });
+  // 2. Origen
+  if (!isAllowedOrigin(req)) {
+    return deny(res, 403, 'Origen no permitido.');
   }
 
-  // Obtener URL secreta de Make desde variables de entorno
-  const MAKE_WEBHOOK_URL = process.env.MAKE_WEBHOOK_URL;
-  if (!MAKE_WEBHOOK_URL) {
-    console.error('[lead.js] MAKE_WEBHOOK_URL no está configurada en las variables de entorno.');
-    return res.status(503).json({
-      status: 'error',
-      message: 'MAKE_WEBHOOK_URL no configurada en las variables de entorno.',
-      hint: 'Agrega MAKE_WEBHOOK_URL en .env.local y en Vercel Dashboard.',
-    });
+  const body = req.body ?? {};
+  const ip = clientIp(req);
+
+  // 3. Honeypot: éxito falso para que el bot no reintente
+  if (typeof body.website === 'string' && body.website.trim() !== '') {
+    return res.status(200).json({ status: 'success' });
   }
 
-  try {
-    const payload = {
-      nombre:      String(nombre).trim(),
-      email:       String(email).trim(),
-      telefono:    String(telefono || 'No proporcionado').trim(),
-      servicio:    String(servicio || 'No especificado').trim(),
-      descripcion: String(descripcion).trim(),
-      timestamp:   new Date().toISOString(),
-    };
+  // 4. Límites por IP y global
+  if (!rateLimit(`ip:${ip}`, 3, 10 * 60_000) || !rateLimit('global', 40, 60 * 60_000)) {
+    return deny(res, 429, 'Demasiadas solicitudes. Intenta de nuevo más tarde.');
+  }
 
-    // Reenviar al webhook de Make.com
-    const response = await fetch(MAKE_WEBHOOK_URL, {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify(payload),
-    });
+  // 5. Validación
+  const v = validateLead(body);
+  if (!v.ok) return deny(res, 400, v.error);
+  const lead = v.data;
 
-    if (!response.ok) {
-      console.error(`[lead.js] Make respondió con status ${response.status}`);
-      return res.status(502).json({
-        status: 'error',
-        message: `Make webhook respondió con error ${response.status}`,
-      });
+  // 6. Límite por email
+  if (!rateLimit(`email:${lead.email}`, 2, 60 * 60_000)) {
+    return deny(res, 429, 'Ya recibí tu solicitud. Te contactaré pronto.');
+  }
+
+  // 7. Turnstile
+  const ts = await verifyTurnstile(body.turnstileToken, ip);
+  if (!ts.ok) {
+    if (ts.reason === 'turnstile_not_configured') {
+      console.error('[lead] TURNSTILE_SECRET_KEY no configurada en producción.');
+      return deny(res, 503, 'El formulario no está disponible por el momento.');
     }
-
-    return res.status(200).json({
-      status: 'success',
-      message: 'Lead procesado y enviado a Make correctamente.',
-    });
-
-  } catch (error) {
-    console.error('[lead.js] Error al contactar el webhook de Make:', error.message);
-    return res.status(500).json({
-      status: 'error',
-      message: 'Error interno al enviar el lead al webhook.',
-      detail: error.message,
-    });
+    return deny(res, 403, 'No pudimos verificar que eres humano. Recarga la página e intenta de nuevo.');
   }
+
+  // Todo lo caro se hace después de responder, para que el cliente no espere.
+  waitUntil(processLead(lead));
+  return res.status(200).json({ status: 'success' });
+}
+
+/* ── Procesamiento en segundo plano ─────────────────────────── */
+
+async function processLead(lead) {
+  const fecha = new Date().toISOString();
+
+  let analysis = null;
+  if (AI_SERVICES.has(lead.servicio)) {
+    try {
+      analysis = await analyzeRequirement(lead.descripcion);
+    } catch (err) {
+      console.error('[lead] Análisis IA falló:', err.message);
+    }
+  }
+
+  const i = analysis?.interpretation;
+  const e = analysis?.estimate;
+  const missing = (i?.missingInformation ?? []).slice(0, 3);
+
+  const giveEstimate = Boolean(e) && ESTIMATE_SERVICES.has(lead.servicio);
+  const estimateText = giveEstimate
+    ? `Con base en lo que me contaste, un rango preliminar para tu proyecto es de `
+      + `$${fmt(e.estimatedMin)} a $${fmt(e.estimatedMax)} MXN. `
+      + `Es solo una referencia: la cotización final la reviso personalmente contigo `
+      + `una vez que aclaremos los detalles.`
+    : 'Revisaré tu solicitud personalmente y te enviaré una propuesta a la medida.';
+
+  const common = {
+    user_name: lead.nombre,
+    user_email: lead.email,
+    user_phone: lead.telefono,
+    service_type: lead.servicio,
+    message: lead.descripcion,
+    reply_to: lead.email,
+    fecha,
+  };
+
+  const tasks = [
+    appendRow([
+      fecha,
+      lead.nombre,
+      lead.email,
+      lead.telefono,
+      i?.projectType ?? '',
+      i?.complexity ?? '',
+      e?.estimatedMin ?? '',
+      e?.estimatedMax ?? '',
+      lead.servicio,
+      lead.descripcion,
+      i?.summary ?? '',
+      (i?.features ?? []).join(', '),
+      missing.join(' | '),
+      'Nuevo',
+    ]),
+    sendTemplate(process.env.EMAILJS_OWNER_TEMPLATE_ID, {
+      ...common,
+      ai_summary: i?.summary ?? 'Sin análisis de IA (servicio no aplica o el análisis falló).',
+      project_type: i?.projectType ?? '—',
+      complexity: i?.complexity ?? '—',
+      features: (i?.features ?? []).join(', ') || '—',
+      future_features: (i?.futureFeatures ?? []).join(', ') || '—',
+      undecided_features: (i?.undecidedFeatures ?? []).join(', ') || '—',
+      known_info: (i?.knownInformation ?? []).join(' · ') || '—',
+      missing_questions: missing.join(' · ') || '—',
+      estimate_range: e ? `$${fmt(e.estimatedMin)} – $${fmt(e.estimatedMax)} MXN` : '—',
+      estimate_hours: e ? `${e.estimatedHoursMin}–${e.estimatedHoursMax} h` : '—',
+      client_got_estimate: giveEstimate ? 'Sí' : 'No',
+    }),
+    sendTemplate(process.env.EMAILJS_CLIENT_TEMPLATE_ID, {
+      ...common,
+      to_email: lead.email,
+      estimate_text: estimateText,
+      missing_questions: giveEstimate && missing.length
+        ? `Para afinar la cotización me ayudaría saber: ${missing.join(' · ')}`
+        : '',
+    }),
+  ];
+
+  const names = ['sheets', 'email_bryan', 'email_cliente'];
+  const results = await Promise.allSettled(tasks);
+  results.forEach((r, idx) => {
+    if (r.status === 'rejected') console.error(`[lead] ${names[idx]} falló:`, r.reason?.message);
+  });
 }

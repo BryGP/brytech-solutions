@@ -39,7 +39,7 @@
 
     <!-- Security Meta Tags (fallback para entornos sin headers HTTP) -->
     <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://api.emailjs.com; img-src 'self' data:; frame-ancestors 'none';">
+        content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
 
@@ -482,6 +482,8 @@
                         <input type="text" id="form-website" name="website" autocomplete="off" tabindex="-1">
                         <label for="form-website">Website</label>
                     </div>
+                    <!-- Cloudflare Turnstile (anti-bot); se dibuja desde src/contact.js -->
+                    <div id="turnstile-container" class="turnstile-container"></div>
                     <button type="submit" id="form-submit" class="btn btn-primary btn-submit">
                         <span class="btn-text">Enviar Mensaje</span>
                         <span class="btn-loading">
