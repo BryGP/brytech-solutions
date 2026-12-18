@@ -1,9 +1,10 @@
 /* ============================================================
    contact.js -- BryTech Solutions
    ------------------------------------------------------------
-   Handles the contact form submission flow via EmailJS.
-   Sends the auto-reply / welcome confirmation email to the client.
-   (Lead capture and owner notifications are handled via Make.com).
+   Handles the contact form submission flow (v2.1).
+   The browser only talks to POST /api/lead. Everything else
+   (OpenAI analysis, Google Sheets, EmailJS emails) runs on the
+   server with private keys, so no secret lives in this bundle.
 
    Security features included:
      - Honeypot hidden field to catch bots
@@ -13,26 +14,57 @@
      - Advanced email validation with blocked disposable domains
      - Suspicious content detection (script tags, spam URLs)
      - Double-submit protection via isSubmitting flag
+     - Cloudflare Turnstile anti-bot token (verified server-side)
+   NOTE: these client checks are for UX only. The real locks are
+   enforced again in api/lead.js.
 
    (c) 2026 BryTech Solutions -- bryanalejandroprog17@gmail.com
    ============================================================ */
 
-import emailjs from '@emailjs/browser';
-
-
 /* ============================================================
-   EMAILJS CONFIGURATION
+   CLOUDFLARE TURNSTILE
    ------------------------------------------------------------
-   publicKey        -- Public API key for EmailJS authentication.
-   serviceId        -- The email service connected in EmailJS.
-   welcomeTemplateId-- Template that sends an auto-reply
-                       confirmation to the client.
+   The site key is public. It is injected at build time from the
+   VITE_TURNSTILE_SITE_KEY environment variable in Vercel.
    ============================================================ */
-const EMAILJS_CONFIG = {
-  publicKey: 'mit1CSeNxf3na8kIo',
-  serviceId: 'service_9ut91b7',
-  welcomeTemplateId: 'template_ojcv5ye',
-};
+// Public key (safe to commit). The env var can override it.
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || '0x4AAAAAAG2mm2td-HpLF8VT';
+const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+
+let turnstileWidgetId = null;
+let turnstileToken = '';
+
+function loadTurnstile() {
+  const container = document.getElementById('turnstile-container');
+  if (!TURNSTILE_SITE_KEY || !container) return;
+
+  const render = () => {
+    turnstileWidgetId = window.turnstile.render(container, {
+      sitekey: TURNSTILE_SITE_KEY,
+      theme: 'dark',
+      language: 'es',
+      callback: (token) => { turnstileToken = token; },
+      'expired-callback': () => { turnstileToken = ''; },
+      'error-callback': () => { turnstileToken = ''; },
+    });
+  };
+
+  if (window.turnstile) return render();
+
+  const script = document.createElement('script');
+  script.src = TURNSTILE_SCRIPT;
+  script.async = true;
+  script.defer = true;
+  script.addEventListener('load', render);
+  document.head.appendChild(script);
+}
+
+function resetTurnstile() {
+  turnstileToken = '';
+  if (window.turnstile && turnstileWidgetId !== null) {
+    window.turnstile.reset(turnstileWidgetId);
+  }
+}
 
 
 /* ============================================================
@@ -113,12 +145,11 @@ const KEY_SESSION     = 'bt_session_guard';
    checks, client confirmation email, and lead dispatch.
    ============================================================ */
 export function initContactForm() {
-  emailjs.init(EMAILJS_CONFIG.publicKey);
-
   const form = document.getElementById('contact-form');
   if (!form) return;
 
   const submitBtn = document.getElementById('form-submit');
+  loadTurnstile();
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -162,17 +193,13 @@ export function initContactForm() {
       // Strip any HTML from user inputs before sending.
       sanitizeFormInputs(form);
 
-      // Disparar webhook de Make en segundo plano (fire-and-forget).
-      // No se awaita: OpenAI puede tardar ~15s y el usuario no debe esperar.
-      // Si falla, solo se loggea en consola — nunca bloquea al usuario.
-      sendToMakeWebhook(form);
+      if (TURNSTILE_SITE_KEY && !turnstileToken) {
+        throw new UserFacingError('Espera un segundo a que termine la verificación anti-bots e intenta de nuevo.');
+      }
 
-      // Send auto-reply / confirmation email to the client:
-      await emailjs.sendForm(
-        EMAILJS_CONFIG.serviceId,
-        EMAILJS_CONFIG.welcomeTemplateId,
-        form
-      );
+      // Send the lead to our own backend. It analyzes, stores and
+      // emails everything server-side.
+      await sendLead(form);
 
       // Record this submission for rate-limit tracking.
       registerSubmission();
@@ -186,17 +213,24 @@ export function initContactForm() {
       // Reset the form and button after a brief delay.
       setTimeout(() => {
         form.reset();
+        resetTurnstile();
         submitBtn.classList.remove('success');
         submitBtn.disabled = false;
         isSubmitting = false;
       }, 3000);
 
     } catch (error) {
-      console.error('EmailJS Error:', error);
+      console.error('[BryTech] Error al enviar:', error);
       submitBtn.classList.remove('loading');
       submitBtn.disabled = false;
       isSubmitting = false;
-      showToast('Hubo un error al enviar. Intenta de nuevo o contactame directamente.', 'error');
+      resetTurnstile();
+      showToast(
+        error instanceof UserFacingError
+          ? error.message
+          : 'Hubo un error al enviar. Intenta de nuevo o contactame directamente.',
+        'error'
+      );
     }
   });
 }
@@ -474,37 +508,37 @@ function containsSuspiciousContent(text) {
 
 
 /* ============================================================
-   LEAD DISPATCH (Backend Proxy /api/lead)
+   LEAD DISPATCH (POST /api/lead)
    ------------------------------------------------------------
-   Recoge los campos del formulario y los envía a la función
-   serverless /api/lead. Esta función backend lee la URL del
-   webhook de Make desde las variables de entorno para evitar
-   exponerla públicamente en el frontend compilado.
+   Sends the form fields plus the Turnstile token to the backend.
+   Throws UserFacingError with the server's message on 4xx so the
+   visitor knows what to fix.
    ============================================================ */
-async function sendToMakeWebhook(form) {
-  try {
-    const payload = {
-      nombre:      form.querySelector('#form-name')?.value.trim()    ?? '',
-      email:       form.querySelector('#form-email')?.value.trim()   ?? '',
-      telefono:    form.querySelector('#form-phone')?.value.trim()   || 'No proporcionado',
-      servicio:    form.querySelector('#form-service')?.value.trim() || 'No especificado',
-      descripcion: form.querySelector('#form-message')?.value.trim() ?? '',
-    };
-    const response = await fetch('/api/lead', {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify(payload),
-    });
+class UserFacingError extends Error {}
 
-    if (!response.ok) {
-      throw new Error(`/api/lead respondió ${response.status}`);
+async function sendLead(form) {
+  const payload = {
+    nombre:         form.querySelector('#form-name')?.value.trim()    ?? '',
+    email:          form.querySelector('#form-email')?.value.trim()   ?? '',
+    telefono:       form.querySelector('#form-phone')?.value.trim()   ?? '',
+    servicio:       form.querySelector('#form-service')?.value.trim() ?? '',
+    descripcion:    form.querySelector('#form-message')?.value.trim() ?? '',
+    website:        form.querySelector('#form-website')?.value        ?? '',
+    turnstileToken,
+  };
+
+  const response = await fetch('/api/lead', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    if (response.status >= 400 && response.status < 500 && data?.message) {
+      throw new UserFacingError(data.message);
     }
-
-    console.log('[BryTech] Lead enviado al backend /api/lead ✓');
-  } catch (err) {
-    // Fire-and-forget: si falla, el usuario ya recibió confirmación
-    // por EmailJS. No se muestra error al usuario.
-    console.warn('[BryTech] Lead dispatch falló silenciosamente:', err);
+    throw new Error(`/api/lead respondió ${response.status}`);
   }
 }
 

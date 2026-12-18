@@ -1,13 +1,14 @@
 {
   "name": "brytech-solutions",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Sitio web profesional de BryTech Solutions - Ingeniería en Sistemas, Infraestructura TI y Desarrollo de Software",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "dev:full": "vercel dev",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test tests/*.js"
   },
   "author": "Bryan Alejandro Gonzalez Peñaloza",
   "license": "MIT",
@@ -15,6 +16,9 @@
     "vite": "^6.0.0"
   },
   "dependencies": {
-    "@emailjs/browser": "^4.4.1"
+    "@vercel/functions": "^4.0.5"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

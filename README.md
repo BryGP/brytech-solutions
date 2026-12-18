@@ -8,7 +8,7 @@ Producción: [brygp-solutions.vercel.app](https://brygp-solutions.vercel.app)
 
 ## Descripción
 
-Aplicación full-stack que funciona como presencia digital principal de BryTech Solutions: catálogo de servicios, portal de contacto y API backend para cotización automatizada, chat asistido por IA y automatización de leads vía Make.com.
+Aplicación full-stack que funciona como presencia digital principal de BryTech Solutions: catálogo de servicios, portal de contacto y API backend que analiza cada solicitud con IA, calcula un rango de precio, guarda el lead en Google Sheets y envía los correos, todo desde el servidor.
 
 ---
 
@@ -20,8 +20,9 @@ Aplicación full-stack que funciona como presencia digital principal de BryTech 
 | Build Tool | Vite 6 |
 | Backend | Vercel Serverless Functions (Node.js 20+) |
 | IA | OpenAI GPT-4o-mini |
-| Automatización | Make.com (webhook → OpenAI → Sheets → Gmail) |
-| Email | EmailJS (auto-reply al cliente) |
+| Datos | Google Sheets API (Service Account) |
+| Email | EmailJS REST API con Private Key (servidor) |
+| Anti-bot | Cloudflare Turnstile |
 | Deployment | Vercel (CI/CD automático desde `main`) |
 
 ---
@@ -29,19 +30,17 @@ Aplicación full-stack que funciona como presencia digital principal de BryTech 
 ## Arquitectura
 
 ```
-[Formulario Web]
+[Formulario Web] ── Cloudflare Turnstile
       │
-      ▼  POST /api/lead  (proxy seguro — URL de Make nunca expuesta)
-[Vercel Serverless]
-      │
-      ▼
-[Make.com Webhook]
-      ├──▶  POST /api/chat  →  OpenAI GPT-4o-mini  →  Pricing Engine
-      ├──▶  Google Sheets   →  Registro del lead
-      └──▶  Gmail           →  Notificación a Bryan con análisis de IA
-
-[EmailJS]  →  Auto-reply de confirmación al cliente
+      ▼  POST /api/lead   (origen, honeypot, rate limit, validación, Turnstile)
+[Vercel Serverless] ── responde 200 y sigue en segundo plano (waitUntil)
+      ├──▶ OpenAI GPT-4o-mini → Pricing Engine   (api/_lib/analyze.js)
+      ├──▶ Google Sheets     → fila del lead       (api/_lib/sheets.js)
+      ├──▶ EmailJS           → aviso a Bryan con el análisis
+      └──▶ EmailJS           → confirmación al cliente con rango preliminar
 ```
+
+Detalle de seguridad y configuración: `docs/paso-7-seguridad-sin-make.txt`.
 
 ---
 
@@ -51,74 +50,40 @@ Aplicación full-stack que funciona como presencia digital principal de BryTech 
 brytech-solutions/
 │
 ├── api/                          # BACKEND — Vercel Serverless Functions
-│   ├── chat.js                   # Chatbot IA: GPT-4o-mini + Pricing Engine + guards
-│   ├── quote.js                  # Cotización automática por tipo de servicio
-│   ├── lead.js                   # Proxy seguro → Make.com webhook
+│   ├── lead.js                   # Único endpoint del formulario (candados + flujo)
 │   ├── health.js                 # Health check
-│   ├── send-email.js             # Scaffold — manejo de correo server-side
-│   ├── webhook-whatsapp.js       # WhatsApp Business webhook (backend listo, Meta pendiente)
-│   └── lib/
-│       └── pricing.js            # Pricing Engine: catálogo, fórmula, tarifa interna
+│   └── _lib/                     # Módulos internos (no son rutas públicas)
+│       ├── analyze.js            # OpenAI + guards deterministas
+│       ├── pricing.js            # Pricing Engine
+│       ├── security.js           # Origen, Turnstile, rate limit, validación
+│       ├── sheets.js             # Google Sheets (Service Account, sin dependencias)
+│       └── email.js              # EmailJS REST con Private Key
 │
 ├── src/                          # FRONTEND
-│   ├── style.css                 # Sistema de diseño global
-│   ├── main.js                   # Interacciones UI y animaciones
-│   ├── contact.js                # Formulario de contacto (EmailJS + /api/lead)
-│   └── particles.js              # Canvas de partículas del hero
+│   ├── style.css
+│   ├── main.js
+│   ├── contact.js                # Formulario → POST /api/lead
+│   └── particles.js
 │
-├── public/
-│   └── branding/                 # Logo, portada e isotipo
-│
+├── integrations/whatsapp/        # Webhook de WhatsApp (desactivado, ver README)
+├── tests/test-lead.js            # npm test — pruebas sin gastar APIs
 ├── docs/                         # Documentación técnica por paso
-│   ├── paso-1-health-endpoint.txt
-│   ├── paso-2-pricing-engine.txt
-│   ├── paso-3-rest-api-quote.txt
-│   ├── paso-4-chatbot-openai.txt
-│   ├── paso-5-webhook-whatsapp.txt
-│   └── paso-6-make-automatizacion.txt
-│
-├── index.html                    # SPA principal
+├── index.html
 ├── vite.config.js
-├── vercel.json                   # Headers HTTP, CSP, rewrites SPA
-└── .gitignore
+└── vercel.json                   # Headers de seguridad, CSP, rewrites SPA
 ```
 
 ---
 
 ## API Endpoints
 
-| Método | Ruta | Estado | Descripción |
-|---|---|---|---|
-| `GET` | `/api/health` | ✅ Activo | Health check — estado del servidor |
-| `POST` | `/api/quote` | ✅ Activo | Cotización automática por tipo de proyecto |
-| `POST` | `/api/chat` | ✅ Activo | Chatbot IA — interpreta descripción y devuelve estimado |
-| `POST` | `/api/lead` | ✅ Activo | Captura lead y reenvía a Make.com de forma segura |
-| `GET/POST` | `/api/webhook-whatsapp` | ⏳ Pendiente | WhatsApp Business API (backend listo, activación Meta pendiente) |
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/health` | Health check |
+| `POST` | `/api/lead` | Recibe el formulario, verifica candados y procesa el lead |
 
-### `/api/chat` — Respuesta de ejemplo
-
-```json
-{
-  "interpretation": {
-    "projectType": "web_system",
-    "features": ["authentication", "roles_permissions", "database", "crud"],
-    "futureFeatures": ["api_integration"],
-    "undecidedFeatures": ["notifications"],
-    "knownInformation": ["7 usuarios", "industria: fisioterapia"],
-    "complexity": "medium",
-    "summary": "Sistema web de gestión de clínica con roles de terapeuta y recepción.",
-    "missingInformation": ["¿Necesita acceso desde celular?"]
-  },
-  "estimate": {
-    "estimatedMin": 37200,
-    "estimatedMax": 99400,
-    "currency": "MXN",
-    "estimatedHoursMin": 88,
-    "estimatedHoursMax": 237,
-    "requiresManualReview": true
-  }
-}
-```
+`/api/chat`, `/api/quote`, `/api/send-email` y los webhooks de WhatsApp se retiraron como
+endpoints públicos en v2.1.0 para que nadie pueda gastar las APIs llamándolos directo.
 
 ---
 
@@ -138,15 +103,13 @@ El sistema aplica reglas de validación en backend para prevenir alucinaciones d
 
 ## Variables de Entorno
 
-Configuradas en el dashboard de Vercel → **Project Settings → Environment Variables**:
+Configuradas en Vercel → **Project Settings → Environment Variables** (Production y Preview).
+Lista completa y dónde obtener cada una: `docs/paso-7-seguridad-sin-make.txt`.
 
-| Variable | Endpoint | Descripción |
-|---|---|---|
-| `OPENAI_API_KEY` | `api/chat.js` | API key de OpenAI |
-| `MAKE_WEBHOOK_URL` | `api/lead.js` | URL del webhook de Make.com (no expuesta al frontend) |
-| `WHATSAPP_ACCESS_TOKEN` | `api/webhook-whatsapp.js` | Token Meta — futuro |
-| `WHATSAPP_PHONE_NUMBER_ID` | `api/webhook-whatsapp.js` | Phone ID Meta — futuro |
-| `WHATSAPP_VERIFY_TOKEN` | `api/webhook-whatsapp.js` | Token de verificación Meta — futuro |
+`OPENAI_API_KEY`, `TURNSTILE_SECRET_KEY`, `VITE_TURNSTILE_SITE_KEY`,
+`GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `GOOGLE_SHEET_ID`,
+`EMAILJS_PUBLIC_KEY`, `EMAILJS_PRIVATE_KEY`, `EMAILJS_SERVICE_ID`,
+`EMAILJS_CLIENT_TEMPLATE_ID`, `EMAILJS_OWNER_TEMPLATE_ID`.
 
 ---
 
@@ -164,6 +127,7 @@ main → Vercel CI/CD → brygp-solutions.vercel.app
 
 | Versión | Descripción |
 |---|---|
+| `2.1.0` | Seguridad: Turnstile, validación de origen, rate limit, validación en servidor, CSP estricta, HSTS. Leads directo a Google Sheets y correos desde el servidor (sin Make.com). El cliente recibe un rango preliminar. Endpoints sin uso retirados. |
 | `2.0.0` | Arquitectura full-stack. API layer completa: chatbot IA, Pricing Engine, cotización automática, proxy Make.com, webhook WhatsApp. Guards deterministas. Automatización Make.com → Sheets → Gmail. |
 | `1.2.0` | Contenido enfocado en ingeniería: servicios, tech stack, branding y logo integrados. |
 | `1.1.0` | Seguridad: HTTP headers, CSP, rate limiting, enlaces LinkedIn/GitHub. |

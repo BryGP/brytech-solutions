@@ -1,0 +1,161 @@
+================================================================
+PASO 7 — Candados de seguridad + leads sin Make.com
+================================================================
+Versión: v2.1.0
+Fecha:   2026-12-18
+
+----------------------------------------------------------------
+QUÉ PASÓ (diagnóstico)
+----------------------------------------------------------------
+  - El repo es público y docs/paso-6 tenía escrita la URL del
+    webhook de Make. Cualquiera podía mandarle datos.
+  - El 18-dic-2026 llegó un payload vacío (5 bytes) → /api/chat
+    respondió 400 ("message es requerido") → Make desactivó el
+    escenario automáticamente y empezó a encolar leads.
+  - /api/chat era público: cualquiera podía gastar el saldo de
+    OpenAI llamándolo directo.
+  - Las llaves de EmailJS vivían en el JavaScript del navegador.
+  - Los webhooks de WhatsApp aceptaban POST sin verificar firma.
+
+----------------------------------------------------------------
+FLUJO NUEVO
+----------------------------------------------------------------
+
+  [Formulario] ── Turnstile ──▶ POST /api/lead
+                                  │ candados (abajo) → 200 inmediato
+                                  ▼ en segundo plano (waitUntil)
+                        _lib/analyze.js (OpenAI + Pricing Engine)
+                                  ├─▶ _lib/sheets.js  → fila en Google Sheets
+                                  ├─▶ _lib/email.js   → aviso a Bryan (EmailJS)
+                                  └─▶ _lib/email.js   → confirmación al cliente
+                                                        con rango preliminar
+                                                        (solo "Desarrollo de Software")
+
+  Si OpenAI falla, el lead se guarda y se avisa igual, sin estimado.
+
+----------------------------------------------------------------
+CANDADOS
+----------------------------------------------------------------
+  En el código (api/lead.js + api/_lib/security.js):
+    1. Solo POST con Content-Type: application/json.
+    2. Origin debe ser https://brygp-solutions.vercel.app
+       (o el preview de Vercel / localhost en desarrollo).
+    3. Honeypot "website": si viene lleno, éxito falso.
+    4. Rate limit en memoria: 3 envíos / 10 min por IP,
+       40 / hora global por instancia, 2 / hora por email.
+    5. Validación: tipos string, longitudes máximas, email,
+       dominios temporales, servicio de la lista, sin <script>,
+       javascript:, on*=, iframes ni 3+ enlaces.
+    6. Cloudflare Turnstile verificado en el servidor.
+       En producción, sin TURNSTILE_SECRET_KEY el formulario
+       responde 503 (falla cerrado, nunca abierto).
+    7. OpenAI, Sheets y EmailJS solo desde el servidor.
+       /api/chat, /api/quote, /api/send-email y los webhooks de
+       WhatsApp ya no existen como endpoints.
+    8. Google Sheets con valueInputOption=RAW: un texto como
+       "=IMPORTXML(...)" se guarda como texto, no como fórmula.
+    9. Timeouts en todas las llamadas externas.
+   10. Headers: CSP estricta (sin 'unsafe-inline' en scripts),
+       HSTS, COOP, X-Frame-Options DENY, no-store en /api.
+
+  Fuera del código (tú los configuras):
+   11. Vercel Firewall: regla de rate limit (abajo).
+   12. OpenAI: tope de gasto mensual del proyecto.
+   13. EmailJS: Private Key obligatoria.
+   14. Repo privado (recomendado) y escenario de Make borrado.
+
+----------------------------------------------------------------
+VARIABLES DE ENTORNO (Vercel → Settings → Environment Variables)
+----------------------------------------------------------------
+  Marcar Production y Preview. Después de agregarlas hay que
+  hacer Redeploy para que el build y las funciones las lean.
+
+  OPENAI_API_KEY               (ya existe)
+  TURNSTILE_SECRET_KEY         Cloudflare → Turnstile → widget → Secret Key
+  VITE_TURNSTILE_SITE_KEY      (opcional) la Site Key ya va en src/contact.js
+                               porque es pública; esta variable la sobreescribe
+  GOOGLE_SERVICE_ACCOUNT_EMAIL "client_email" del JSON de la Service Account
+  GOOGLE_PRIVATE_KEY           "private_key" del JSON, completo con
+                               -----BEGIN PRIVATE KEY----- ... END
+  GOOGLE_SHEET_ID              el ID entre /d/ y /edit en la URL de la hoja
+  GOOGLE_SHEET_RANGE           (opcional) por defecto A:N, primera pestaña
+  EMAILJS_PUBLIC_KEY           Account → API keys → Public Key
+  EMAILJS_PRIVATE_KEY          Account → API keys → Private Key
+  EMAILJS_SERVICE_ID           Email Services → ID del servicio
+  EMAILJS_CLIENT_TEMPLATE_ID   template de confirmación al cliente
+  EMAILJS_OWNER_TEMPLATE_ID    template nuevo de aviso para Bryan
+  ALLOWED_ORIGINS              (opcional) dominios extra, separados por coma
+
+  Cualquier variable también se lee con sufijo 2 (TURNSTILE_SECRET_KEY2,
+  EMAILJS_SERVICE_ID2, ...) por si Vercel no deja reutilizar el nombre.
+
+  MAKE_WEBHOOK_URL, BASE_URL y WEBHOOK_VERIFY_TOKEN ya no se usan: bórralas.
+
+----------------------------------------------------------------
+GOOGLE SHEETS — columnas (fila 1 de la primera pestaña)
+----------------------------------------------------------------
+  A Fecha | B Nombre | C Email | D Teléfono | E Tipo Proyecto |
+  F Complejidad | G Estimado Min | H Estimado Max | I Servicio |
+  J Descripción | K Resumen IA | L Features | M Preguntas pendientes |
+  N Estado
+
+  A–H son las mismas de antes; solo agrega los encabezados I–N.
+  Comparte la hoja con GOOGLE_SERVICE_ACCOUNT_EMAIL como Editor.
+
+----------------------------------------------------------------
+EMAILJS — variables disponibles en los templates
+----------------------------------------------------------------
+  Ambos templates:
+    {{user_name}} {{user_email}} {{user_phone}} {{service_type}}
+    {{message}} {{reply_to}} {{fecha}}
+
+  Template del cliente (To Email: {{to_email}}):
+    {{estimate_text}}      rango preliminar o "te enviaré una propuesta"
+    {{missing_questions}}  preguntas para afinar (puede ir vacío)
+
+  Template de Bryan (To Email: tu correo fijo, Reply-To: {{reply_to}}):
+    {{ai_summary}} {{project_type}} {{complexity}} {{features}}
+    {{future_features}} {{undecided_features}} {{known_info}}
+    {{missing_questions}} {{estimate_range}} {{estimate_hours}}
+    {{client_got_estimate}}
+
+  Asunto sugerido para Bryan:
+    Nuevo lead BryTech: {{user_name}} — {{service_type}} — {{estimate_range}}
+
+  Cuerpo sugerido para Bryan:
+    Nombre: {{user_name}}
+    Email: {{user_email}}   Tel: {{user_phone}}
+    Servicio: {{service_type}}
+
+    Lo que escribió:
+    {{message}}
+
+    Análisis IA: {{ai_summary}}
+    Tipo: {{project_type}} · Complejidad: {{complexity}}
+    Features: {{features}}
+    Futuras: {{future_features}} · Por decidir: {{undecided_features}}
+    Datos conocidos: {{known_info}}
+    Preguntas pendientes: {{missing_questions}}
+    Estimado: {{estimate_range}} ({{estimate_hours}})
+    ¿El cliente recibió el estimado?: {{client_got_estimate}}
+
+  En el template del cliente agrega donde quieras:
+    {{estimate_text}}
+    {{missing_questions}}
+
+----------------------------------------------------------------
+VERCEL FIREWALL — regla de rate limit (Hobby incluye 1)
+----------------------------------------------------------------
+  Proyecto brygp-solutions → Firewall → Configure → New Rule
+    Nombre:     Limitar formulario
+    If:         Request Path   equals   /api/lead
+    Then:       Rate Limit · Fixed Window · 60 s · 5 requests
+                Key: IP Address · Acción: Deny (429)
+  Guardar y "Review Changes" → Publish.
+
+----------------------------------------------------------------
+PRUEBAS
+----------------------------------------------------------------
+  npm test   → 12 pruebas de /api/lead con APIs simuladas
+               (no gasta OpenAI, no manda correos).
+================================================================
