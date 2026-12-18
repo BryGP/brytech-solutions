@@ -18,6 +18,8 @@
      EMAILJS_OWNER_TEMPLATE_ID  — Template de aviso de lead para Bryan
    ============================================================ */
 
+import { env } from './env.js';
+
 const SEND_URL = 'https://api.emailjs.com/api/v1.0/email/send';
 
 /**
@@ -27,7 +29,9 @@ const SEND_URL = 'https://api.emailjs.com/api/v1.0/email/send';
  * no puede inyectar HTML en el correo.
  */
 export async function sendTemplate(templateId, params) {
-  const { EMAILJS_PUBLIC_KEY, EMAILJS_PRIVATE_KEY, EMAILJS_SERVICE_ID } = process.env;
+  const EMAILJS_PUBLIC_KEY = env('EMAILJS_PUBLIC_KEY');
+  const EMAILJS_PRIVATE_KEY = env('EMAILJS_PRIVATE_KEY');
+  const EMAILJS_SERVICE_ID = env('EMAILJS_SERVICE_ID');
   if (!EMAILJS_PUBLIC_KEY || !EMAILJS_PRIVATE_KEY || !EMAILJS_SERVICE_ID || !templateId) {
     throw new Error('EmailJS no configurado');
   }

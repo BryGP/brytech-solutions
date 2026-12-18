@@ -31,6 +31,7 @@
                405 método · 415 tipo · 429 límite · 503 sin configurar
    ============================================================ */
 
+import { env } from './_lib/env.js';
 import { waitUntil } from '@vercel/functions';
 import {
   isAllowedOrigin, clientIp, verifyTurnstile, rateLimit, validateLead,
@@ -158,7 +159,7 @@ async function processLead(lead) {
       missing.join(' | '),
       'Nuevo',
     ]),
-    sendTemplate(process.env.EMAILJS_OWNER_TEMPLATE_ID, {
+    sendTemplate(env('EMAILJS_OWNER_TEMPLATE_ID'), {
       ...common,
       ai_summary: i?.summary ?? 'Sin análisis de IA (servicio no aplica o el análisis falló).',
       project_type: i?.projectType ?? '—',
@@ -172,7 +173,7 @@ async function processLead(lead) {
       estimate_hours: e ? `${e.estimatedHoursMin}–${e.estimatedHoursMax} h` : '—',
       client_got_estimate: giveEstimate ? 'Sí' : 'No',
     }),
-    sendTemplate(process.env.EMAILJS_CLIENT_TEMPLATE_ID, {
+    sendTemplate(env('EMAILJS_CLIENT_TEMPLATE_ID'), {
       ...common,
       to_email: lead.email,
       estimate_text: estimateText,

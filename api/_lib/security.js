@@ -19,6 +19,8 @@
                             p. ej. un dominio propio futuro.
    ============================================================ */
 
+import { env } from './env.js';
+
 /* ── 1. Origen ──────────────────────────────────────────────── */
 
 const DEFAULT_ORIGINS = [
@@ -28,7 +30,7 @@ const DEFAULT_ORIGINS = [
 function allowedOrigins() {
   const list = new Set(DEFAULT_ORIGINS);
 
-  for (const o of (process.env.ALLOWED_ORIGINS ?? '').split(',')) {
+  for (const o of (env('ALLOWED_ORIGINS') ?? '').split(',')) {
     if (o.trim()) list.add(o.trim().replace(/\/$/, ''));
   }
 
@@ -73,7 +75,7 @@ export function clientIp(req) {
  * @returns {Promise<{ok: boolean, reason?: string}>}
  */
 export async function verifyTurnstile(token, ip) {
-  const secret = process.env.TURNSTILE_SECRET_KEY;
+  const secret = env('TURNSTILE_SECRET_KEY');
 
   if (!secret) {
     // En producción fallamos cerrados: sin llave no entra nadie.

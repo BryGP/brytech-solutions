@@ -239,3 +239,17 @@ test('si OpenAI falla, el lead igual se guarda y se avisa', async () => {
     globalThis.fetch = realFetch;
   }
 });
+
+test('acepta variables con sufijo 2 (p. ej. TURNSTILE_SECRET_KEY2)', async () => {
+  const saved = process.env.TURNSTILE_SECRET_KEY;
+  delete process.env.TURNSTILE_SECRET_KEY;
+  process.env.TURNSTILE_SECRET_KEY2 = saved;
+  try {
+    const res = await send(validBody());
+    assert.equal(res.statusCode, 200);
+    assert.ok(calls.some((c) => c.url.includes('turnstile') && String(c.body).includes(saved)));
+  } finally {
+    process.env.TURNSTILE_SECRET_KEY = saved;
+    delete process.env.TURNSTILE_SECRET_KEY2;
+  }
+});

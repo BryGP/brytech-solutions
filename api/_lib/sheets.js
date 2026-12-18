@@ -19,6 +19,7 @@
    nunca se ejecuta como fórmula.
    ============================================================ */
 
+import { env } from './env.js';
 import { createSign } from 'node:crypto';
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -34,9 +35,9 @@ async function getAccessToken() {
   const now = Math.floor(Date.now() / 1000);
   if (cachedToken && cachedToken.exp - 60 > now) return cachedToken.token;
 
-  const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
+  const email = env('GOOGLE_SERVICE_ACCOUNT_EMAIL');
   // Vercel guarda los saltos de línea como "\n" literales: los restauramos.
-  const key = (process.env.GOOGLE_PRIVATE_KEY ?? '').replace(/\\n/g, '\n');
+  const key = (env('GOOGLE_PRIVATE_KEY') ?? '').replace(/\\n/g, '\n');
   if (!email || !key) throw new Error('Credenciales de Google no configuradas');
 
   const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
@@ -72,10 +73,10 @@ async function getAccessToken() {
  * @param {Array<string|number>} row
  */
 export async function appendRow(row) {
-  const sheetId = process.env.GOOGLE_SHEET_ID;
+  const sheetId = env('GOOGLE_SHEET_ID');
   if (!sheetId) throw new Error('GOOGLE_SHEET_ID no configurado');
 
-  const range = process.env.GOOGLE_SHEET_RANGE || 'A:N';
+  const range = env('GOOGLE_SHEET_RANGE') || 'A:N';
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(sheetId)}`
     + `/values/${encodeURIComponent(range)}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`;
 

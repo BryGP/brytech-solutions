@@ -25,6 +25,7 @@
    Variables de entorno:  OPENAI_API_KEY
    ============================================================ */
 
+import { env } from './env.js';
 import { calculateQuote, getCatalog } from './pricing.js';
 
 /* ── System Prompt ──────────────────────────────────────────── */
@@ -1100,7 +1101,7 @@ function validateInterpretation(interpretation, message = '') {
  * @throws {Error} si falta la API key, OpenAI falla o la respuesta es inválida
  */
 export async function analyzeRequirement(message) {
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = env('OPENAI_API_KEY');
   if (!apiKey) throw new Error('OPENAI_API_KEY no configurada');
 
   const text = String(message ?? '').trim();

@@ -86,7 +86,10 @@ VARIABLES DE ENTORNO (Vercel → Settings → Environment Variables)
   EMAILJS_OWNER_TEMPLATE_ID    template nuevo de aviso para Bryan
   ALLOWED_ORIGINS              (opcional) dominios extra, separados por coma
 
-  MAKE_WEBHOOK_URL ya no se usa: bórrala de Vercel.
+  Cualquier variable también se lee con sufijo 2 (TURNSTILE_SECRET_KEY2,
+  EMAILJS_SERVICE_ID2, ...) por si Vercel no deja reutilizar el nombre.
+
+  MAKE_WEBHOOK_URL, BASE_URL y WEBHOOK_VERIFY_TOKEN ya no se usan: bórralas.
 
 ----------------------------------------------------------------
 GOOGLE SHEETS — columnas (fila 1 de la primera pestaña)
