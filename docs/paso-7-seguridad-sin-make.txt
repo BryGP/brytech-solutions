@@ -72,8 +72,8 @@ VARIABLES DE ENTORNO (Vercel → Settings → Environment Variables)
 
   OPENAI_API_KEY               (ya existe)
   TURNSTILE_SECRET_KEY         Cloudflare → Turnstile → widget → Secret Key
-  VITE_TURNSTILE_SITE_KEY      Cloudflare → Turnstile → widget → Site Key
-                               (pública; Vite la mete en el build)
+  VITE_TURNSTILE_SITE_KEY      (opcional) la Site Key ya va en src/contact.js
+                               porque es pública; esta variable la sobreescribe
   GOOGLE_SERVICE_ACCOUNT_EMAIL "client_email" del JSON de la Service Account
   GOOGLE_PRIVATE_KEY           "private_key" del JSON, completo con
                                -----BEGIN PRIVATE KEY----- ... END

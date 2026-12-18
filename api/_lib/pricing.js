@@ -17,13 +17,22 @@
        recibe un estimado; la cotización definitiva la aprueba Bryan.
      - Toda la lógica pertenece al backend. Nunca a src/.
 
-   FÓRMULA:
-     totalHours  = baseHours(projectType) + sum(featureHours(features))
-     totalHours *= complexityMultiplier(complexity)
-     baseCost    = totalHours * HOURLY_RATE
-     baseCost   *= (1 + RISK_FACTOR)        ← contingencia 20%
-     estimatedMin = baseCost * 0.90
-     estimatedMax = baseCost * 1.15
+   FÓRMULA (v2.1 — precios 2027):
+     horas      = baseHours(projectType) + sum(featureHours(features))
+     horasMedio = promedio(min, max) * complexityMultiplier(complexity)
+     costo      = horasMedio * HOURLY_RATE * (1 + RISK_FACTOR)
+     estimatedMin = costo * 0.85   (redondeado a centenas, piso MIN_PROJECT)
+     estimatedMax = costo * 1.20
+   El rango queda en ~1.4x en lugar de ~2.5x: más creíble para el
+   cliente y sin inflar el extremo alto.
+
+   CRITERIO DE MERCADO (consultado dic-2026):
+     - Freelancer junior en México: $250–400 MXN/h; intermedio $400–600.
+     - Landing con freelancer junior: ~$8k–25k; sitio corporativo
+       5–20 págs con freelancer: $8k–60k; primera fase de un sistema
+       con un independiente: ~$40k–90k.
+     Bryan tiene ~1 año como ingeniero formal: se ubica en la parte
+     media-alta de junior, sin cobrar como intermedio/senior.
 
    (c) 2026 BryTech Solutions -- bryanalejandroprog17@gmail.com
    ============================================================ */
@@ -34,13 +43,19 @@
  * Tarifa por hora en MXN. NUNCA se expone al frontend.
  * Ajustar según mercado local de Querétaro / tipo de proyecto.
  */
-const HOURLY_RATE = 350; // MXN por hora
+const HOURLY_RATE = 375; // MXN por hora (2027, junior con experiencia real)
 
 /**
- * Factor de riesgo y contingencia (20%).
+ * Factor de riesgo y contingencia (15%).
  * Cubre imprevistos, cambios de scope y comunicación con el cliente.
  */
-const RISK_FACTOR = 0.20;
+const RISK_FACTOR = 0.15;
+
+/** Rango alrededor del costo central y piso mínimo de cualquier proyecto. */
+const RANGE_LOW  = 0.85;
+const RANGE_HIGH = 1.20;
+const MIN_PROJECT = 3000; // MXN
+const NO_FLOOR_TYPES = new Set(['consulting', 'maintenance']);
 
 /* ── Tipos de proyecto (horas base estimadas) ───────────────── */
 
@@ -52,15 +67,15 @@ const RISK_FACTOR = 0.20;
  * Formato: [horasMinimas, horasMaximas]
  */
 const PROJECT_BASE_HOURS = {
-  landing_page:     [8,   16],   // Página de aterrizaje (1 sección clave + CTA)
-  corporate_site:   [20,  40],   // Sitio corporativo (5-8 páginas informativas)
-  web_system:       [40, 120],   // Sistema web con lógica de negocio
-  api_rest:         [16,  40],   // API REST standalone sin frontend
-  ecommerce:        [60, 150],   // Tienda en línea con catálogo y pagos
-  automation:       [12,  35],   // Automatización de procesos / bots
-  data_dashboard:   [25,  60],   // Dashboard con visualización de datos
-  consulting:       [2,    8],   // Asesoría / consultoría técnica (por sesión)
-  maintenance:      [4,   12],   // Mantenimiento mensual de sistema existente
+  landing_page:     [12,  20],   // Página de aterrizaje (1 sección clave + CTA)
+  corporate_site:   [18,  32],   // Sitio corporativo (5-8 páginas informativas)
+  web_system:       [40,  70],   // Sistema web con lógica de negocio
+  api_rest:         [16,  32],   // API REST standalone sin frontend
+  ecommerce:        [50,  90],   // Tienda en línea con catálogo y pagos
+  automation:       [10,  24],   // Automatización de procesos / bots
+  data_dashboard:   [24,  44],   // Dashboard con visualización de datos
+  consulting:       [1,    3],   // Asesoría / consultoría técnica (por sesión)
+  maintenance:      [4,   10],   // Mantenimiento mensual de sistema existente
 };
 
 /* ── Características adicionales (horas extra por feature) ─── */
@@ -73,31 +88,31 @@ const PROJECT_BASE_HOURS = {
  */
 const FEATURE_HOURS = {
   // Acceso y usuarios
-  authentication:     [8,  16],  // Login/logout con sesiones o JWT
+  authentication:     [6,  12],  // Login/logout con sesiones o JWT
   roles_permissions:  [6,  14],  // Roles de usuario (admin, operador, cliente)
   social_login:       [4,   8],  // Login con Google / Facebook / GitHub
 
   // Base de datos
-  database:           [8,  20],  // Diseño e implementación de BD relacional/NoSQL
-  crud:               [6,  12],  // Módulo CRUD adicional (por módulo)
+  database:           [6,  14],  // Diseño e implementación de BD relacional/NoSQL
+  crud:               [5,  10],  // Módulo CRUD adicional (por módulo)
   migrations:         [3,   6],  // Migraciones y control de versiones de BD
 
   // Reportes y visualización
-  reports:            [8,  20],  // Reportes con filtros, exportación PDF/Excel
-  dashboard:          [10, 24],  // Panel de control con gráficas y KPIs
+  reports:            [6,  14],  // Reportes con filtros, exportación PDF/Excel
+  dashboard:          [8,  18],  // Panel de control con gráficas y KPIs
   data_export:        [4,   8],  // Exportación de datos (CSV, Excel, PDF)
 
   // Integraciones externas
   api_integration:    [10, 20],  // Integración con API de terceros (por API)
-  payment_gateway:    [12, 24],  // Integración con pasarela de pago (Stripe, OXXO)
+  payment_gateway:    [10, 20],  // Integración con pasarela de pago (Stripe, OXXO)
   whatsapp:           [8,  16],  // Integración con WhatsApp Business API
   email_service:      [4,   8],  // Envío de correos transaccionales (EmailJS / SMTP)
   maps:               [4,  10],  // Google Maps / geolocalización
 
   // Inteligencia Artificial
-  ai_chatbot:         [12, 30],  // Chatbot con LLM (OpenAI / Gemini)
-  ai_classification:  [16, 35],  // Clasificación o análisis con IA
-  ai_generation:      [10, 25],  // Generación de contenido con IA
+  ai_chatbot:         [12, 24],  // Chatbot con LLM (OpenAI / Gemini)
+  ai_classification:  [14, 28],  // Clasificación o análisis con IA
+  ai_generation:      [10, 20],  // Generación de contenido con IA
 
   // Infraestructura y despliegue
   deployment:         [4,   8],  // Configuración de servidor y CI/CD
@@ -126,8 +141,8 @@ const FEATURE_HOURS = {
  */
 const COMPLEXITY_MULTIPLIERS = {
   simple:  1.0,  // Proyecto pequeño, requisitos claros, cliente disponible
-  medium:  1.3,  // Integraciones moderadas, algo de incertidumbre en el scope
-  complex: 1.7,  // Múltiples sistemas, alta personalización, arquitectura exigente
+  medium:  1.2,  // Integraciones moderadas, algo de incertidumbre en el scope
+  complex: 1.45,  // Múltiples sistemas, alta personalización, arquitectura exigente
 };
 
 /* ── Función principal ──────────────────────────────────────── */
@@ -185,17 +200,15 @@ export function calculateQuote({ projectType, features = [], complexity = 'mediu
   hoursMin = hoursMin * multiplier;
   hoursMax = hoursMax * multiplier;
 
-  // ── Calcular costo base ─────────────────────────────────────
-  const costMin = hoursMin * HOURLY_RATE;
-  const costMax = hoursMax * HOURLY_RATE;
+  // ── Costo central con contingencia ──────────────────────────
+  const midHours = (hoursMin + hoursMax) / 2;
+  const midCost  = midHours * HOURLY_RATE * (1 + RISK_FACTOR);
 
-  // ── Aplicar factor de riesgo y contingencia ─────────────────
-  const withRiskMin = costMin * (1 + RISK_FACTOR);
-  const withRiskMax = costMax * (1 + RISK_FACTOR);
-
-  // ── Redondear a centenas de MXN ─────────────────────────────
-  const estimatedMin = Math.ceil(withRiskMin / 100) * 100;
-  const estimatedMax = Math.ceil(withRiskMax / 100) * 100;
+  // ── Rango alrededor del centro, redondeado a centenas ───────
+  // Consultoría y mantenimiento se cobran por sesión / mes: sin piso de proyecto.
+  const floor = NO_FLOOR_TYPES.has(projectType) ? 0 : MIN_PROJECT;
+  const estimatedMin = Math.max(floor, Math.ceil((midCost * RANGE_LOW) / 100) * 100);
+  const estimatedMax = Math.max(estimatedMin + 500, Math.ceil((midCost * RANGE_HIGH) / 100) * 100);
 
   return {
     estimatedMin,

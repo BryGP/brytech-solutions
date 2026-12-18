@@ -27,7 +27,8 @@
    The site key is public. It is injected at build time from the
    VITE_TURNSTILE_SITE_KEY environment variable in Vercel.
    ============================================================ */
-const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || '';
+// Public key (safe to commit). The env var can override it.
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || '0x4AAAAAAG2mm2td-HpLF8VT';
 const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
 let turnstileWidgetId = null;
