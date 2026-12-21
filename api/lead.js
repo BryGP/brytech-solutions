@@ -39,6 +39,7 @@ import {
 import { analyzeRequirement } from './_lib/analyze.js';
 import { appendRow } from './_lib/sheets.js';
 import { sendTemplate } from './_lib/email.js';
+import { projectTypeEs, featuresEs } from './_lib/labels.js';
 
 /** Servicios en los que se analiza con IA. */
 const AI_SERVICES = new Set(['Desarrollo de Software', 'Otro']);
@@ -152,25 +153,25 @@ async function processLead(lead) {
       lead.nombre,
       lead.email,
       lead.telefono,
-      i?.projectType ?? '',
+      projectTypeEs(i?.projectType),
       i?.complexity ?? '',
       e?.estimatedMin ?? '',
       e?.estimatedMax ?? '',
       lead.servicio,
       lead.descripcion,
       i?.summary ?? '',
-      (i?.features ?? []).join(', '),
+      featuresEs(i?.features),
       missing.join(' | '),
       'Nuevo',
     ]),
     sendTemplate(env('EMAILJS_OWNER_TEMPLATE_ID'), {
       ...common,
       ai_summary: i?.summary ?? 'Sin análisis de IA (servicio no aplica o el análisis falló).',
-      project_type: i?.projectType ?? '—',
+      project_type: projectTypeEs(i?.projectType) || '—',
       complexity: COMPLEXITY_ES[i?.complexity] ?? i?.complexity ?? '—',
-      features: (i?.features ?? []).join(', ') || '—',
-      future_features: (i?.futureFeatures ?? []).join(', ') || '—',
-      undecided_features: (i?.undecidedFeatures ?? []).join(', ') || '—',
+      features: featuresEs(i?.features) || '—',
+      future_features: featuresEs(i?.futureFeatures) || '—',
+      undecided_features: featuresEs(i?.undecidedFeatures) || '—',
       known_info: (i?.knownInformation ?? []).join(' · ') || '—',
       missing_questions: missing.join(' · ') || '—',
       estimate_range: e ? `$${fmt(e.estimatedMin)} – $${fmt(e.estimatedMax)} MXN` : '—',

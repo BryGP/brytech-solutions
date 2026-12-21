@@ -45,7 +45,14 @@ export function normalizePrivateKey(raw) {
   k = k.replace(/^["']+|["',]+$/g, '').trim();
   k = k.replace(/\\r/g, '').replace(/\\n/g, '\n').replace(/\r/g, '');
   const m = k.match(/-----BEGIN ([A-Z ]+)-----([\s\S]*?)-----END \1-----/);
-  if (!m) return k;
+  if (!m) {
+    // Solo pegaron el cuerpo base64, sin encabezados: lo envolvemos.
+    const bare = k.replace(/\s+/g, '');
+    if (/^[A-Za-z0-9+/=]{100,}$/.test(bare)) {
+      return `-----BEGIN PRIVATE KEY-----\n${bare.match(/.{1,64}/g).join('\n')}\n-----END PRIVATE KEY-----\n`;
+    }
+    return k;
+  }
   const body = m[2].replace(/[^A-Za-z0-9+/=]/g, '');
   const lines = body.match(/.{1,64}/g) ?? [];
   return `-----BEGIN ${m[1]}-----\n${lines.join('\n')}\n-----END ${m[1]}-----\n`;
@@ -69,7 +76,16 @@ async function getAccessToken() {
   }));
   const signer = createSign('RSA-SHA256');
   signer.update(`${header}.${claims}`);
-  const jwt = `${header}.${claims}.${signer.sign(key).toString('base64url')}`;
+  let signature;
+  try {
+    signature = signer.sign(key).toString('base64url');
+  } catch (err) {
+    // Pista para depurar sin revelar la llave: solo forma, nunca contenido.
+    const raw = String(env('GOOGLE_PRIVATE_KEY') ?? '');
+    throw new Error(`GOOGLE_PRIVATE_KEY inválida (${err.message}; largo ${raw.length}, `
+      + `encabezado ${raw.includes('BEGIN') ? 'sí' : 'no'}, termina en END ${raw.trim().endsWith('-----') ? 'sí' : 'no'})`);
+  }
+  const jwt = `${header}.${claims}.${signature}`;
 
   const r = await fetch(TOKEN_URL, {
     method: 'POST',

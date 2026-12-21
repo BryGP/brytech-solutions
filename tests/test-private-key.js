@@ -22,3 +22,5 @@ test('PEM con \\r\\n de Windows', () => assert.ok(signs(pem.replace(/\n/g, '\r\n
 test('JSON completo de la cuenta de servicio', () =>
   assert.ok(signs(JSON.stringify({ type: 'service_account', private_key: pem }))));
 test('vacío', () => assert.equal(normalizePrivateKey(undefined), ''));
+test('solo el cuerpo base64, sin encabezados', () =>
+  assert.ok(signs(pem.replace(/-----[A-Z ]+-----/g, '').replace(/\n/g, ''))));
