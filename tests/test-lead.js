@@ -270,3 +270,34 @@ test('VITE_TURNSTILE_DISABLED=1 omite Turnstile (interruptor temporal)', async (
     delete process.env.VITE_TURNSTILE_DISABLED;
   }
 });
+
+test('usa gpt-6-luna con razonamiento bajo y sin temperature', async () => {
+  await send(validBody());
+  const ai = JSON.parse(calls.find((c) => c.url.includes('api.openai.com')).body);
+  assert.equal(ai.model, 'gpt-6-luna');
+  assert.equal(ai.reasoning_effort, 'low');
+  assert.equal(ai.temperature, undefined);
+  assert.equal(ai.max_tokens, undefined);
+  assert.deepEqual(ai.response_format, { type: 'json_object' });
+});
+
+test('si el modelo nuevo no está disponible, usa gpt-4o-mini de respaldo', async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, opts) => {
+    if (String(url).includes('api.openai.com') && JSON.parse(opts.body).model === 'gpt-6-luna') {
+      calls.push({ url: String(url), body: opts.body });
+      return new Response(JSON.stringify({ error: { message: 'model not found' } }), { status: 404 });
+    }
+    return realFetch(url, opts);
+  };
+  try {
+    const res = await send(validBody());
+    assert.equal(res.statusCode, 200);
+    const models = calls.filter((c) => c.url.includes('api.openai.com')).map((c) => JSON.parse(c.body).model);
+    assert.deepEqual(models, ['gpt-6-luna', 'gpt-4o-mini']);
+    const sheet = JSON.parse(calls.find((c) => c.url.includes('sheets.googleapis.com')).body).values[0];
+    assert.notEqual(sheet[6], '—'); // hubo estimado gracias al respaldo
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
