@@ -1,0 +1,78 @@
+<div style="background-color: #08080c; color: #ffffff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 35px 20px; max-width: 600px; margin: 0 auto; border-radius: 14px; border: 1px solid #1f1f2e;">
+
+    <!-- Saludo inicial -->
+    <div style="text-align: left; margin-bottom: 25px;">
+        <h2 style="color: #ffffff; font-size: 24px; font-weight: 700; margin: 0;">
+            ¡Hola, <span style="color: #00d2ff;">{{user_name}}</span>! 👋
+        </h2>
+        <p style="color: #8f90a6; font-size: 15px; margin-top: 8px; line-height: 1.5;">
+            Gracias por ponerte en contacto con <strong>BryTech Solutions</strong>.
+        </p>
+    </div>
+
+    <!-- Tarjeta de servicio -->
+    <div style="background: linear-gradient(135deg, rgba(0, 210, 255, 0.15) 0%, rgba(157, 80, 187, 0.2) 100%); border: 1px solid rgba(0, 210, 255, 0.3); padding: 22px; border-radius: 12px; margin-bottom: 20px; text-align: center;">
+        <p style="margin: 0; font-weight: 600; font-size: 14px; color: #b3b3c2; text-transform: uppercase; letter-spacing: 0.5px;">
+            Recibí tu solicitud sobre:
+        </p>
+        <p style="margin: 8px 0; font-size: 20px; font-weight: 800; color: #00d2ff; letter-spacing: 0.5px;">
+            "{{service_type}}"
+        </p>
+        <p style="margin: 8px 0 0 0; font-size: 13px; color: #e0e0eb; line-height: 1.5;">
+            Revisaré tus requerimientos personalmente y me comunicaré contigo lo antes posible.
+        </p>
+    </div>
+
+    <!-- NUEVO: Estimado preliminar -->
+    <div style="background-color: #111118; padding: 20px 22px; border-radius: 10px; border: 1px solid #1a1a24; border-left: 4px solid #9d50bb; margin-bottom: 20px;">
+        <p style="margin: 0 0 10px 0; font-size: 12px; color: #9d50bb; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">
+            📋 Primer vistazo a tu proyecto
+        </p>
+        <p style="margin: 0; font-size: 14px; color: #e0e0eb; line-height: 1.6;">
+            {{estimate_text}}
+        </p>
+        {{#missing_questions}}
+        <p style="margin: 14px 0 0 0; font-size: 13px; color: #b3b3c2; line-height: 1.6; border-top: 1px dashed #2a2a3d; padding-top: 12px;">
+            💡 {{missing_questions}}
+        </p>
+        {{/missing_questions}}
+    </div>
+
+    <!-- Contacto directo -->
+    <div style="background-color: #111118; padding: 20px; border-radius: 10px; border: 1px solid #1f1f2e; margin-bottom: 25px;">
+        <p style="margin: 0 0 15px 0; font-size: 12px; color: #00d2ff; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">
+            ⚡ ¿Tu requerimiento es urgente?
+        </p>
+        <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+                <td style="padding-bottom: 12px;">
+                    <a href="https://wa.me/525555068830?text=Hola%20Bryan%2C%20acabo%20de%20llenar%20el%20formulario%20web." style="color: #25D366; text-decoration: none; font-size: 15px; font-weight: 600; display: inline-block;">
+                        💬 Escríbeme por WhatsApp: <span style="color: #ffffff; text-decoration: underline; margin-left: 4px;">55 5506 8830</span>
+                    </a>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <a href="mailto:bryanalejandroprog17@gmail.com" style="color: #00d2ff; text-decoration: none; font-size: 15px; font-weight: 600; display: inline-block;">
+                        ✉️ Correo directo: <span style="color: #ffffff; text-decoration: underline; margin-left: 4px;">bryanalejandroprog17@gmail.com</span>
+                    </a>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Firma -->
+    <div style="margin-top: 30px; border-top: 1px solid #1a1a24; padding-top: 20px;">
+        <p style="margin: 0; font-weight: 700; font-size: 15px; color: #ffffff;">Bryan GP</p>
+        <p style="margin: 3px 0; color: #00d2ff; font-size: 13px; font-weight: 500;">Ingeniero en Sistemas | BryTech Solutions</p>
+        <p style="margin: 4px 0 0 0; color: #6e6e82; font-size: 12px; font-style: italic;">"Tu tech, a tu manera" 🚀</p>
+    </div>
+
+    <!-- Footer -->
+    <div style="text-align: center; margin-top: 25px;">
+        <a href="https://brygp-solutions.vercel.app" style="color: #555566; font-size: 11px; text-decoration: none;">
+            brygp-solutions.vercel.app • Santiago de Querétaro, Qro.
+        </a>
+    </div>
+
+</div>
