@@ -2,6 +2,8 @@
 PASO 6 — Make.com: Automatización de Leads con IA
 ================================================================
 Versión: v2.0.0
+ESTADO:  REEMPLAZADO en v2.1.0 por docs/paso-7-seguridad-sin-make.txt
+         (Make.com ya no se usa; se conserva como historial).
 Fecha:   2026-08-29
 Autor:   Bryan GP / BryTech Solutions
 
@@ -58,7 +60,7 @@ SEGURIDAD IMPLEMENTADA
 VARIABLES DE ENTORNO REQUERIDAS
 ----------------------------------------------------------------
   MAKE_WEBHOOK_URL
-    Valor:  https://hook.us2.make.com/ekvrg78ewc9m0pxbjp8ebn59i47o19zq
+    Valor:  (secreto — nunca en el repo)
     Local:  .env.local
     Prod:   Vercel Dashboard → Settings → Environment Variables
 
@@ -111,7 +113,7 @@ COMMIT: fix: narrow SPA rewrite in vercel.json to not intercept
 ----------------------------------------------------------------
 GOOGLE SHEETS — BryTech Leads
 ----------------------------------------------------------------
-  URL: https://docs.google.com/spreadsheets/d/1M_4CAxPD1tLL-eyzuSjOYYUmC2b1ROAeq82B5OXTznA
+  URL: (privada — ver variable GOOGLE_SHEET_ID en Vercel)
   Columnas:
     A: Fecha (ISO timestamp de Make)
     B: Nombre

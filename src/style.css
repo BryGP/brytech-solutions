@@ -1637,3 +1637,14 @@ textarea:focus-visible {
 body {
   animation: pageLoad 0.6s ease-out;
 }
+
+/* Cloudflare Turnstile (anti-bot) */
+.turnstile-container {
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+  margin: 0.5rem 0 1rem;
+}
+.turnstile-container:empty {
+  margin: 0;
+}
