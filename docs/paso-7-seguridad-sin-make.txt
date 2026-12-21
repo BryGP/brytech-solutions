@@ -78,7 +78,7 @@ VARIABLES DE ENTORNO (Vercel → Settings → Environment Variables)
   GOOGLE_PRIVATE_KEY           "private_key" del JSON, completo con
                                -----BEGIN PRIVATE KEY----- ... END
   GOOGLE_SHEET_ID              el ID entre /d/ y /edit en la URL de la hoja
-  GOOGLE_SHEET_RANGE           (opcional) por defecto A:N, primera pestaña
+  GOOGLE_SHEET_RANGE           (opcional) por defecto A:I, primera pestaña
   EMAILJS_PUBLIC_KEY           Account → API keys → Public Key
   EMAILJS_PRIVATE_KEY          Account → API keys → Private Key
   EMAILJS_SERVICE_ID           Email Services → ID del servicio
@@ -96,12 +96,12 @@ VARIABLES DE ENTORNO (Vercel → Settings → Environment Variables)
 ----------------------------------------------------------------
 GOOGLE SHEETS — columnas (fila 1 de la primera pestaña)
 ----------------------------------------------------------------
-  A Fecha | B Nombre | C Email | D Teléfono | E Tipo Proyecto |
-  F Complejidad | G Estimado Min | H Estimado Max | I Servicio |
-  J Descripción | K Resumen IA | L Features | M Preguntas pendientes |
-  N Estado
+  A Fecha | B Nombre | C Email | D Teléfono | E Servicio |
+  F Tipo | G Estimado | H Resumen IA | I Estado
 
-  A–H son las mismas de antes; solo agrega los encabezados I–N.
+  Versión compacta: el detalle (mensaje completo, features, preguntas,
+  horas y complejidad) llega en el correo de aviso.
+
   Comparte la hoja con GOOGLE_SERVICE_ACCOUNT_EMAIL como Editor.
 
 ----------------------------------------------------------------
