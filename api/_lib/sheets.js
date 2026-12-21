@@ -31,13 +31,32 @@ function b64url(input) {
   return Buffer.from(input).toString('base64url');
 }
 
+/**
+ * Acepta la llave privada como venga pegada en Vercel: con "\n" literales,
+ * con saltos reales, entre comillas, en una sola línea con espacios, o incluso
+ * el JSON completo de la cuenta de servicio. Devuelve un PEM válido.
+ */
+export function normalizePrivateKey(raw) {
+  let k = String(raw ?? '').trim();
+  if (!k) return '';
+  if (k.startsWith('{')) {
+    try { k = String(JSON.parse(k).private_key ?? ''); } catch { /* no era JSON */ }
+  }
+  k = k.replace(/^["']+|["',]+$/g, '').trim();
+  k = k.replace(/\\r/g, '').replace(/\\n/g, '\n').replace(/\r/g, '');
+  const m = k.match(/-----BEGIN ([A-Z ]+)-----([\s\S]*?)-----END \1-----/);
+  if (!m) return k;
+  const body = m[2].replace(/[^A-Za-z0-9+/=]/g, '');
+  const lines = body.match(/.{1,64}/g) ?? [];
+  return `-----BEGIN ${m[1]}-----\n${lines.join('\n')}\n-----END ${m[1]}-----\n`;
+}
+
 async function getAccessToken() {
   const now = Math.floor(Date.now() / 1000);
   if (cachedToken && cachedToken.exp - 60 > now) return cachedToken.token;
 
   const email = env('GOOGLE_SERVICE_ACCOUNT_EMAIL');
-  // Vercel guarda los saltos de línea como "\n" literales: los restauramos.
-  const key = (env('GOOGLE_PRIVATE_KEY') ?? '').replace(/\\n/g, '\n');
+  const key = normalizePrivateKey(env('GOOGLE_PRIVATE_KEY'));
   if (!email || !key) throw new Error('Credenciales de Google no configuradas');
 
   const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
