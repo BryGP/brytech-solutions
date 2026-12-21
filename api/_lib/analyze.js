@@ -28,6 +28,11 @@
 import { env } from './env.js';
 import { calculateQuote, getCatalog } from './pricing.js';
 
+// gpt-4o-mini se apaga el 14 ene 2027; OpenAI recomienda gpt-6-luna.
+// Se puede cambiar sin tocar código con la variable OPENAI_MODEL.
+const DEFAULT_MODEL = 'gpt-6-luna';
+const FALLBACK_MODEL = 'gpt-4o-mini';
+
 /* ── System Prompt ──────────────────────────────────────────── */
 
 /**
@@ -783,6 +788,39 @@ No agregues explicaciones.
  * @throws {Error} si la respuesta de OpenAI no es JSON válido
  */
 async function callOpenAI(userMessage, apiKey) {
+  const model = env('OPENAI_MODEL') || DEFAULT_MODEL;
+  try {
+    return await requestOpenAI(userMessage, apiKey, model);
+  } catch (err) {
+    // Si el modelo nuevo no está disponible para la cuenta, usamos el respaldo.
+    if (model !== FALLBACK_MODEL && err.status && [400, 403, 404].includes(err.status)) {
+      console.warn(`[analyze] ${model} falló (${err.message}); usando ${FALLBACK_MODEL}.`);
+      return requestOpenAI(userMessage, apiKey, FALLBACK_MODEL);
+    }
+    throw err;
+  }
+}
+
+async function requestOpenAI(userMessage, apiKey, model) {
+  const reasoning = !model.startsWith('gpt-4');
+  const body = {
+    model,
+    messages: [
+      { role: 'system', content: buildSystemPrompt() },
+      { role: 'user', content: userMessage },
+    ],
+    // Forzar respuesta en JSON.
+    response_format: { type: 'json_object' },
+  };
+  if (reasoning) {
+    // Modelos GPT-6: razonamiento corto basta para extraer requisitos.
+    body.reasoning_effort = 'low';
+    body.max_completion_tokens = 4000; // incluye tokens de razonamiento
+  } else {
+    body.temperature = 0.2;
+    body.max_tokens = 500;
+  }
+
   const response = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -790,22 +828,14 @@ async function callOpenAI(userMessage, apiKey) {
       'Authorization': `Bearer ${apiKey}`,
     },
     signal: AbortSignal.timeout(25_000), // No dejar colgada la función si OpenAI tarda
-    body: JSON.stringify({
-      model: 'gpt-4o-mini',
-      temperature: 0.2,           // Baja temperatura = respuestas más consistentes
-      max_tokens: 500,
-      messages: [
-        { role: 'system', content: buildSystemPrompt() },
-        { role: 'user', content: userMessage },
-      ],
-      // Forzar respuesta en JSON (disponible en gpt-4o-mini y gpt-4o)
-      response_format: { type: 'json_object' },
-    }),
+    body: JSON.stringify(body),
   });
 
   if (!response.ok) {
     const errBody = await response.json().catch(() => ({}));
-    throw new Error(`OpenAI API error ${response.status}: ${errBody?.error?.message ?? 'unknown'}`);
+    const err = new Error(`OpenAI API error ${response.status}: ${errBody?.error?.message ?? 'unknown'}`);
+    err.status = response.status;
+    throw err;
   }
 
   const data = await response.json();

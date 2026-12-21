@@ -71,6 +71,7 @@ VARIABLES DE ENTORNO (Vercel → Settings → Environment Variables)
   hacer Redeploy para que el build y las funciones las lean.
 
   OPENAI_API_KEY               (ya existe)
+  OPENAI_MODEL                 (opcional) por defecto gpt-6-luna; respaldo gpt-4o-mini
   TURNSTILE_SECRET_KEY         Cloudflare → Turnstile → widget → Secret Key
   VITE_TURNSTILE_SITE_KEY      (opcional) la Site Key ya va en src/contact.js
                                porque es pública; esta variable la sobreescribe
