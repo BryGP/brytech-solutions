@@ -233,7 +233,12 @@ test('si OpenAI falla, el lead igual se guarda y se avisa', async () => {
   try {
     const res = await send(validBody());
     assert.equal(res.statusCode, 200);
-    assert.ok(calls.some((c) => c.url.includes('sheets.googleapis.com')));
+    const sheet = calls.find((c) => c.url.includes('sheets.googleapis.com'));
+    assert.ok(sheet);
+    const row = JSON.parse(sheet.body).values[0];
+    assert.equal(row.length, 9);                 // versión compacta A..I
+    assert.equal(row[6], '—');                   // sin IA no hay estimado
+    assert.equal(row[8], 'Nuevo');
     assert.equal(calls.filter((c) => c.url.includes('api.emailjs.com')).length, 2);
   } finally {
     globalThis.fetch = realFetch;

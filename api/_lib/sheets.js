@@ -10,8 +10,8 @@
      GOOGLE_SERVICE_ACCOUNT_EMAIL — campo "client_email" del JSON.
      GOOGLE_PRIVATE_KEY           — campo "private_key" del JSON.
      GOOGLE_SHEET_ID              — ID de la hoja (está en su URL).
-     GOOGLE_SHEET_RANGE           — (opcional) por defecto "A:N"
-                                    = primera pestaña, columnas A..N.
+     GOOGLE_SHEET_RANGE           — (opcional) por defecto "A:I"
+                                    = primera pestaña, columnas A..I.
 
    La hoja debe estar compartida con el email de la Service
    Account como Editor. Se escribe con valueInputOption=RAW, así
@@ -111,7 +111,7 @@ export async function appendRow(row) {
   const sheetId = env('GOOGLE_SHEET_ID');
   if (!sheetId) throw new Error('GOOGLE_SHEET_ID no configurado');
 
-  const range = env('GOOGLE_SHEET_RANGE') || 'A:N';
+  const range = env('GOOGLE_SHEET_RANGE') || 'A:I';
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(sheetId)}`
     + `/values/${encodeURIComponent(range)}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`;
 

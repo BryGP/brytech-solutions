@@ -149,19 +149,14 @@ async function processLead(lead) {
 
   const tasks = [
     appendRow([
-      fecha,
+      common.fecha,
       lead.nombre,
       lead.email,
       lead.telefono,
-      projectTypeEs(i?.projectType),
-      i?.complexity ?? '',
-      e?.estimatedMin ?? '',
-      e?.estimatedMax ?? '',
       lead.servicio,
-      lead.descripcion,
+      projectTypeEs(i?.projectType) || '—',
+      e ? `$${fmt(e.estimatedMin)} – $${fmt(e.estimatedMax)}` : '—',
       i?.summary ?? '',
-      featuresEs(i?.features),
-      missing.join(' | '),
       'Nuevo',
     ]),
     sendTemplate(env('EMAILJS_OWNER_TEMPLATE_ID'), {
