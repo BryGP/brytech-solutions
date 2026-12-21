@@ -1,114 +1,41 @@
-<!-- BryTech Solutions · Template "Auto-Reply" (aviso interno de nuevo lead) -->
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f4f6;">
-  <tr>
-    <td align="center" style="padding:32px 16px;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:8px;">
-
-        <!-- Encabezado -->
-        <tr>
-          <td style="background-color:#0d131c;border-radius:8px 8px 0 0;padding:18px 32px;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-              <tr>
-                <td>
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                    <tr>
-                      <td style="width:12px;height:12px;background-color:#0bc5ea;font-size:0;line-height:0;">&nbsp;</td>
-                      <td style="padding-left:9px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:#ffffff;font-weight:700;">BryTech <span style="font-weight:400;color:#9ca3af;">Solutions</span></td>
-                    </tr>
-                  </table>
-                </td>
-                <td align="right" style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;color:#9ca3af;">Nuevo lead</td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-
-        <!-- Título + estimado -->
-        <tr>
-          <td style="padding:28px 32px 0 32px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-            <p style="margin:0;font-size:20px;font-weight:600;color:#111827;">{{user_name}}</p>
-            <p style="margin:4px 0 0 0;font-size:14px;color:#6b7280;">{{service_type}}</p>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding:20px 32px 0 32px;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e5e7eb;border-radius:6px;">
-              <tr>
-                <td width="50%" style="padding:14px 18px;border-right:1px solid #e5e7eb;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-                  <p style="margin:0;font-size:11px;letter-spacing:0.8px;text-transform:uppercase;color:#6b7280;">Estimado</p>
-                  <p style="margin:4px 0 0 0;font-size:17px;font-weight:600;color:#111827;">{{estimate_range}}</p>
-                </td>
-                <td width="25%" style="padding:14px 18px;border-right:1px solid #e5e7eb;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-                  <p style="margin:0;font-size:11px;letter-spacing:0.8px;text-transform:uppercase;color:#6b7280;">Horas</p>
-                  <p style="margin:4px 0 0 0;font-size:15px;color:#111827;">{{estimate_hours}}</p>
-                </td>
-                <td width="25%" style="padding:14px 18px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-                  <p style="margin:0;font-size:11px;letter-spacing:0.8px;text-transform:uppercase;color:#6b7280;">Complejidad</p>
-                  <p style="margin:4px 0 0 0;font-size:15px;color:#111827;">{{complexity}}</p>
-                </td>
-              </tr>
-            </table>
-            <p style="margin:8px 0 0 0;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;color:#9ca3af;">El cliente recibió el rango preliminar: {{client_got_estimate}}</p>
-          </td>
-        </tr>
-
-        <!-- Contacto -->
-        <tr>
-          <td style="padding:28px 32px 0 32px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-            <p style="margin:0 0 10px 0;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#6b7280;">Contacto</p>
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px;line-height:1.5;">
-              <tr><td width="110" style="padding:5px 0;color:#6b7280;">Correo</td><td style="padding:5px 0;"><a href="mailto:{{user_email}}" style="color:#0891b2;text-decoration:none;">{{user_email}}</a></td></tr>
-              <tr><td style="padding:5px 0;color:#6b7280;border-top:1px solid #f3f4f6;">Teléfono</td><td style="padding:5px 0;color:#111827;border-top:1px solid #f3f4f6;">{{user_phone}}</td></tr>
-            </table>
-          </td>
-        </tr>
-
-        <!-- Mensaje -->
-        <tr>
-          <td style="padding:24px 32px 0 32px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-            <p style="margin:0 0 10px 0;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#6b7280;">Mensaje</p>
-            <p style="margin:0;padding:2px 0 2px 14px;border-left:3px solid #e5e7eb;font-size:14px;line-height:1.65;color:#374151;white-space:pre-wrap;">{{message}}</p>
-          </td>
-        </tr>
-
-        <!-- Análisis -->
-        <tr>
-          <td style="padding:28px 32px 0 32px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-            <p style="margin:0 0 10px 0;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#6b7280;">Análisis automático</p>
-            <p style="margin:0 0 12px 0;font-size:14px;line-height:1.6;color:#111827;">{{ai_summary}}</p>
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:13px;line-height:1.5;">
-              <tr><td width="130" style="padding:6px 0;color:#6b7280;vertical-align:top;border-top:1px solid #f3f4f6;">Tipo</td><td style="padding:6px 0;color:#111827;border-top:1px solid #f3f4f6;">{{project_type}}</td></tr>
-              <tr><td style="padding:6px 0;color:#6b7280;vertical-align:top;border-top:1px solid #f3f4f6;">Incluye</td><td style="padding:6px 0;color:#111827;border-top:1px solid #f3f4f6;">{{features}}</td></tr>
-              <tr><td style="padding:6px 0;color:#6b7280;vertical-align:top;border-top:1px solid #f3f4f6;">Para después</td><td style="padding:6px 0;color:#111827;border-top:1px solid #f3f4f6;">{{future_features}}</td></tr>
-              <tr><td style="padding:6px 0;color:#6b7280;vertical-align:top;border-top:1px solid #f3f4f6;">Por decidir</td><td style="padding:6px 0;color:#111827;border-top:1px solid #f3f4f6;">{{undecided_features}}</td></tr>
-              <tr><td style="padding:6px 0;color:#6b7280;vertical-align:top;border-top:1px solid #f3f4f6;">Datos conocidos</td><td style="padding:6px 0;color:#111827;border-top:1px solid #f3f4f6;">{{known_info}}</td></tr>
-              <tr><td style="padding:6px 0;color:#6b7280;vertical-align:top;border-top:1px solid #f3f4f6;border-bottom:1px solid #f3f4f6;">Preguntar</td><td style="padding:6px 0;color:#111827;font-weight:500;border-top:1px solid #f3f4f6;border-bottom:1px solid #f3f4f6;">{{missing_questions}}</td></tr>
-            </table>
-          </td>
-        </tr>
-
-        <!-- Acción -->
-        <tr>
-          <td style="padding:28px 32px 32px 32px;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-              <tr>
-                <td style="background-color:#0d131c;border-radius:6px;">
-                  <a href="mailto:{{user_email}}?subject=Tu%20solicitud%20en%20BryTech%20Solutions" style="display:inline-block;padding:11px 22px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">Responder a {{user_name}}</a>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-      </table>
-
-      <!-- Pie -->
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
-        <tr>
-          <td style="padding:16px 8px 0 8px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.5;color:#9ca3af;text-align:center;">
-            Recibido {{fecha}} desde brygp-solutions.vercel.app. El lead también quedó registrado en Google Sheets.
-          </td>
-        </tr>
-      </table>
-    </td>
-  </tr>
+<!-- BryTech Solutions · variante B: Serif en títulos + Sans en texto (editorial) -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0a0a0b;">
+<tr><td align="center" style="padding:40px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background-color:#111113;border:1px solid #232327;border-radius:10px;">
+<tr><td style="padding:22px 36px;border-bottom:1px solid #1c1c20;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td style="vertical-align:middle;line-height:0;"><img src="https://brygp-solutions.vercel.app/branding/brytech-mark.png" width="18" height="21" alt="" style="display:block;border:0;width:18px;height:21px;"></td>
+<td style="padding-left:12px;vertical-align:middle;font-family:Georgia,'Times New Roman',serif;font-size:17px;color:#ececee;font-weight:400;letter-spacing:0.2px;">BryTech <span style="color:#8b8b94;font-weight:400;">Solutions</span></td>
+</tr></table></td><td align="right" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#5c5c66;">Nuevo lead</td></tr></table></td></tr>
+<tr><td style="padding:32px 36px 0 36px;">
+<p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:32px;font-weight:400;color:#ececee;letter-spacing:-0.2px;">{{user_name}}</p>
+<p style="margin:6px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;color:#8b8b94;">{{service_type}} · {{fecha}}</p>
+</td></tr>
+<tr><td style="padding:24px 36px 0 36px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #232327;border-radius:8px;"><tr>
+<td width="50%" style="padding:16px 18px;border-right:1px solid #232327;"><p style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#5c5c66;">Estimado</p><p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:23px;font-weight:400;color:#ececee;">{{estimate_range}}</p></td><td width="25%" style="padding:16px 18px;border-right:1px solid #232327;"><p style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#5c5c66;">Horas</p><p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:400;color:#ececee;">{{estimate_hours}}</p></td><td width="25%" style="padding:16px 18px;"><p style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#5c5c66;">Complejidad</p><p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:400;color:#ececee;">{{complexity}}</p></td>
+</tr></table>
+<p style="margin:10px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;color:#5c5c66;">Rango enviado al cliente: {{client_got_estimate}}</p>
+</td></tr>
+<tr><td style="padding:32px 36px 0 36px;"><p style="margin:0 0 12px 0;font-family:Georgia,'Times New Roman',serif;font-size:19px;color:#ececee;">Contacto</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td width="130" style="padding:9px 0;border-top:1px solid #1c1c20;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;color:#8b8b94;vertical-align:top;">Correo</td><td style="padding:9px 0;border-top:1px solid #1c1c20;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#ececee;"><a href="mailto:{{user_email}}" style="color:#ececee;text-decoration:underline;">{{user_email}}</a></td></tr>
+<tr><td width="130" style="padding:9px 0;border-top:1px solid #1c1c20;border-bottom:1px solid #1c1c20;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;color:#8b8b94;vertical-align:top;">Teléfono</td><td style="padding:9px 0;border-top:1px solid #1c1c20;border-bottom:1px solid #1c1c20;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#ececee;">{{user_phone}}</td></tr>
+</table></td></tr>
+<tr><td style="padding:32px 36px 0 36px;"><p style="margin:0 0 12px 0;font-family:Georgia,'Times New Roman',serif;font-size:19px;color:#ececee;">Mensaje</p>
+<p style="margin:0;padding:2px 0 2px 16px;border-left:2px solid #232327;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.7;color:#c9c9cf;white-space:pre-wrap;">{{message}}</p>
+</td></tr>
+<tr><td style="padding:32px 36px 0 36px;"><p style="margin:0 0 12px 0;font-family:Georgia,'Times New Roman',serif;font-size:19px;color:#ececee;">Análisis automático</p>
+<p style="margin:0 0 14px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.65;color:#ececee;">{{ai_summary}}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td width="130" style="padding:9px 0;border-top:1px solid #1c1c20;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;color:#8b8b94;vertical-align:top;">Tipo</td><td style="padding:9px 0;border-top:1px solid #1c1c20;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#ececee;">{{project_type}}</td></tr><tr><td width="130" style="padding:9px 0;border-top:1px solid #1c1c20;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;color:#8b8b94;vertical-align:top;">Incluye</td><td style="padding:9px 0;border-top:1px solid #1c1c20;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#ececee;">{{features}}</td></tr><tr><td width="130" style="padding:9px 0;border-top:1px solid #1c1c20;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;color:#8b8b94;vertical-align:top;">Para después</td><td style="padding:9px 0;border-top:1px solid #1c1c20;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#ececee;">{{future_features}}</td></tr><tr><td width="130" style="padding:9px 0;border-top:1px solid #1c1c20;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;color:#8b8b94;vertical-align:top;">Por decidir</td><td style="padding:9px 0;border-top:1px solid #1c1c20;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#ececee;">{{undecided_features}}</td></tr><tr><td width="130" style="padding:9px 0;border-top:1px solid #1c1c20;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;color:#8b8b94;vertical-align:top;">Datos conocidos</td><td style="padding:9px 0;border-top:1px solid #1c1c20;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#ececee;">{{known_info}}</td></tr><tr><td width="130" style="padding:9px 0;border-top:1px solid #1c1c20;border-bottom:1px solid #1c1c20;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;color:#8b8b94;vertical-align:top;">Preguntar</td><td style="padding:9px 0;border-top:1px solid #1c1c20;border-bottom:1px solid #1c1c20;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#ececee;font-weight:500;">{{missing_questions}}</td></tr>
+</table></td></tr>
+<tr><td style="padding:32px 36px 36px 36px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="background-color:#ececee;border-radius:6px;">
+<a href="mailto:{{user_email}}?subject=Tu%20solicitud%20en%20BryTech%20Solutions" style="display:inline-block;padding:11px 22px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;color:#0a0a0b;text-decoration:none;">Responder a {{user_name}}</a>
+</td></tr></table></td></tr>
 </table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;"><tr>
+<td style="padding:18px 8px 0 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#5c5c66;text-align:center;">Recibido desde brygp-solutions.vercel.app · también quedó registrado en Google Sheets.</td></tr></table>
+</td></tr></table>
