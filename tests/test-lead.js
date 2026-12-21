@@ -301,3 +301,23 @@ test('si el modelo nuevo no está disponible, usa gpt-4o-mini de respaldo', asyn
     globalThis.fetch = realFetch;
   }
 });
+
+test('reintenta una vez si Gmail da un error pasajero', async () => {
+  const realFetch = globalThis.fetch;
+  let failed = false;
+  globalThis.fetch = async (url, opts) => {
+    if (String(url).includes('api.emailjs.com') && !failed) {
+      failed = true;
+      calls.push({ url: String(url), body: opts.body });
+      return new Response('Gmail_API: Internal error encountered.', { status: 412 });
+    }
+    return realFetch(url, opts);
+  };
+  try {
+    const res = await send(validBody());
+    assert.equal(res.statusCode, 200);
+    assert.equal(calls.filter((c) => c.url.includes('api.emailjs.com')).length, 3);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
