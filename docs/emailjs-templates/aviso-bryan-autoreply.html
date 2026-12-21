@@ -1,58 +1,114 @@
-<div style="background-color: #08080c; color: #ffffff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 35px 20px; max-width: 600px; margin: 0 auto; border-radius: 14px; border: 1px solid #1f1f2e;">
+<!-- BryTech Solutions · Template "Auto-Reply" (aviso interno de nuevo lead) -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f4f6;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:8px;">
 
-    <!-- Encabezado -->
-    <div style="text-align: center; margin-bottom: 25px;">
-        <h1 style="color: #00d2ff; font-size: 26px; font-weight: 700; margin: 0; letter-spacing: 0.5px;">
-            BryTech <span style="color: #9d50bb;">Solutions</span> 🚀
-        </h1>
-        <p style="color: #8f90a6; font-size: 13px; margin-top: 6px; letter-spacing: 0.3px;">Nuevo lead desde el sitio web</p>
-    </div>
-    <div style="background: linear-gradient(90deg, #00d2ff 0%, #9d50bb 100%); height: 3px; border-radius: 2px; margin-bottom: 25px;"></div>
+        <!-- Encabezado -->
+        <tr>
+          <td style="background-color:#0d131c;border-radius:8px 8px 0 0;padding:18px 32px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td>
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td style="width:12px;height:12px;background-color:#0bc5ea;font-size:0;line-height:0;">&nbsp;</td>
+                      <td style="padding-left:9px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;color:#ffffff;font-weight:700;">BryTech <span style="font-weight:400;color:#9ca3af;">Solutions</span></td>
+                    </tr>
+                  </table>
+                </td>
+                <td align="right" style="font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;color:#9ca3af;">Nuevo lead</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
 
-    <!-- Estimado destacado -->
-    <div style="background: linear-gradient(135deg, rgba(0, 210, 255, 0.15) 0%, rgba(157, 80, 187, 0.2) 100%); border: 1px solid rgba(0, 210, 255, 0.3); padding: 18px; border-radius: 12px; margin-bottom: 20px; text-align: center;">
-        <p style="margin: 0; font-size: 12px; color: #b3b3c2; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">Estimado del sistema</p>
-        <p style="margin: 6px 0 2px 0; font-size: 22px; font-weight: 800; color: #00d2ff;">{{estimate_range}}</p>
-        <p style="margin: 0; font-size: 12px; color: #8f90a6;">{{estimate_hours}} · complejidad {{complexity}} · ¿el cliente lo recibió? {{client_got_estimate}}</p>
-    </div>
+        <!-- Título + estimado -->
+        <tr>
+          <td style="padding:28px 32px 0 32px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+            <p style="margin:0;font-size:20px;font-weight:600;color:#111827;">{{user_name}}</p>
+            <p style="margin:4px 0 0 0;font-size:14px;color:#6b7280;">{{service_type}}</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:20px 32px 0 32px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e5e7eb;border-radius:6px;">
+              <tr>
+                <td width="50%" style="padding:14px 18px;border-right:1px solid #e5e7eb;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+                  <p style="margin:0;font-size:11px;letter-spacing:0.8px;text-transform:uppercase;color:#6b7280;">Estimado</p>
+                  <p style="margin:4px 0 0 0;font-size:17px;font-weight:600;color:#111827;">{{estimate_range}}</p>
+                </td>
+                <td width="25%" style="padding:14px 18px;border-right:1px solid #e5e7eb;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+                  <p style="margin:0;font-size:11px;letter-spacing:0.8px;text-transform:uppercase;color:#6b7280;">Horas</p>
+                  <p style="margin:4px 0 0 0;font-size:15px;color:#111827;">{{estimate_hours}}</p>
+                </td>
+                <td width="25%" style="padding:14px 18px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+                  <p style="margin:0;font-size:11px;letter-spacing:0.8px;text-transform:uppercase;color:#6b7280;">Complejidad</p>
+                  <p style="margin:4px 0 0 0;font-size:15px;color:#111827;">{{complexity}}</p>
+                </td>
+              </tr>
+            </table>
+            <p style="margin:8px 0 0 0;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;color:#9ca3af;">El cliente recibió el rango preliminar: {{client_got_estimate}}</p>
+          </td>
+        </tr>
 
-    <!-- Datos del prospecto -->
-    <div style="background-color: #111118; padding: 20px 22px; border-radius: 10px; border: 1px solid #1a1a24; border-left: 4px solid #00d2ff; margin-bottom: 20px;">
-        <p style="margin: 8px 0; font-size: 14px;"><strong style="color: #00d2ff;">👤 Nombre:</strong> <span style="color: #ffffff; font-weight: 600; margin-left: 6px;">{{user_name}}</span></p>
-        <p style="margin: 8px 0; font-size: 14px;"><strong style="color: #00d2ff;">📧 Email:</strong> <a href="mailto:{{user_email}}" style="color: #00d2ff; text-decoration: underline; margin-left: 6px; word-break: break-all;">{{user_email}}</a></p>
-        <p style="margin: 8px 0; font-size: 14px;"><strong style="color: #00d2ff;">📱 Teléfono:</strong> <a href="tel:{{user_phone}}" style="color: #e0e0e0; text-decoration: none; margin-left: 6px;">{{user_phone}}</a></p>
-        <p style="margin: 8px 0; font-size: 14px;"><strong style="color: #9d50bb;">🛠️ Servicio:</strong> <span style="color: #00d2ff; background: rgba(0, 210, 255, 0.1); border: 1px solid rgba(0, 210, 255, 0.25); padding: 3px 10px; border-radius: 6px; font-size: 13px; margin-left: 6px;">{{service_type}}</span></p>
-    </div>
+        <!-- Contacto -->
+        <tr>
+          <td style="padding:28px 32px 0 32px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+            <p style="margin:0 0 10px 0;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#6b7280;">Contacto</p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px;line-height:1.5;">
+              <tr><td width="110" style="padding:5px 0;color:#6b7280;">Correo</td><td style="padding:5px 0;"><a href="mailto:{{user_email}}" style="color:#0891b2;text-decoration:none;">{{user_email}}</a></td></tr>
+              <tr><td style="padding:5px 0;color:#6b7280;border-top:1px solid #f3f4f6;">Teléfono</td><td style="padding:5px 0;color:#111827;border-top:1px solid #f3f4f6;">{{user_phone}}</td></tr>
+            </table>
+          </td>
+        </tr>
 
-    <!-- Mensaje del cliente -->
-    <p style="color: #00d2ff; font-weight: 600; font-size: 14px; margin: 0 0 10px 0;">💬 Lo que escribió:</p>
-    <div style="color: #d1d1db; font-size: 14px; line-height: 1.6; background: #0c0c12; padding: 18px; border-radius: 8px; border: 1px dashed #2a2a3d; white-space: pre-wrap; word-break: break-word; margin-bottom: 20px;">{{message}}</div>
+        <!-- Mensaje -->
+        <tr>
+          <td style="padding:24px 32px 0 32px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+            <p style="margin:0 0 10px 0;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#6b7280;">Mensaje</p>
+            <p style="margin:0;padding:2px 0 2px 14px;border-left:3px solid #e5e7eb;font-size:14px;line-height:1.65;color:#374151;white-space:pre-wrap;">{{message}}</p>
+          </td>
+        </tr>
 
-    <!-- Análisis IA -->
-    <div style="background-color: #111118; padding: 20px 22px; border-radius: 10px; border: 1px solid #1a1a24; border-left: 4px solid #9d50bb; margin-bottom: 25px;">
-        <p style="margin: 0 0 12px 0; font-size: 12px; color: #9d50bb; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">🤖 Análisis de IA</p>
-        <p style="margin: 0 0 12px 0; font-size: 14px; color: #e0e0eb; line-height: 1.6;">{{ai_summary}}</p>
-        <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="font-size: 13px; line-height: 1.5;">
-            <tr><td style="color: #8f90a6; padding: 4px 10px 4px 0; vertical-align: top; width: 130px;">Tipo</td><td style="color: #ffffff; padding: 4px 0;">{{project_type}}</td></tr>
-            <tr><td style="color: #8f90a6; padding: 4px 10px 4px 0; vertical-align: top;">Features</td><td style="color: #ffffff; padding: 4px 0;">{{features}}</td></tr>
-            <tr><td style="color: #8f90a6; padding: 4px 10px 4px 0; vertical-align: top;">Para después</td><td style="color: #ffffff; padding: 4px 0;">{{future_features}}</td></tr>
-            <tr><td style="color: #8f90a6; padding: 4px 10px 4px 0; vertical-align: top;">Por decidir</td><td style="color: #ffffff; padding: 4px 0;">{{undecided_features}}</td></tr>
-            <tr><td style="color: #8f90a6; padding: 4px 10px 4px 0; vertical-align: top;">Datos conocidos</td><td style="color: #ffffff; padding: 4px 0;">{{known_info}}</td></tr>
-            <tr><td style="color: #8f90a6; padding: 4px 10px 4px 0; vertical-align: top;">Preguntar</td><td style="color: #ffd166; padding: 4px 0;">{{missing_questions}}</td></tr>
-        </table>
-    </div>
+        <!-- Análisis -->
+        <tr>
+          <td style="padding:28px 32px 0 32px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+            <p style="margin:0 0 10px 0;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#6b7280;">Análisis automático</p>
+            <p style="margin:0 0 12px 0;font-size:14px;line-height:1.6;color:#111827;">{{ai_summary}}</p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:13px;line-height:1.5;">
+              <tr><td width="130" style="padding:6px 0;color:#6b7280;vertical-align:top;border-top:1px solid #f3f4f6;">Tipo</td><td style="padding:6px 0;color:#111827;border-top:1px solid #f3f4f6;">{{project_type}}</td></tr>
+              <tr><td style="padding:6px 0;color:#6b7280;vertical-align:top;border-top:1px solid #f3f4f6;">Incluye</td><td style="padding:6px 0;color:#111827;border-top:1px solid #f3f4f6;">{{features}}</td></tr>
+              <tr><td style="padding:6px 0;color:#6b7280;vertical-align:top;border-top:1px solid #f3f4f6;">Para después</td><td style="padding:6px 0;color:#111827;border-top:1px solid #f3f4f6;">{{future_features}}</td></tr>
+              <tr><td style="padding:6px 0;color:#6b7280;vertical-align:top;border-top:1px solid #f3f4f6;">Por decidir</td><td style="padding:6px 0;color:#111827;border-top:1px solid #f3f4f6;">{{undecided_features}}</td></tr>
+              <tr><td style="padding:6px 0;color:#6b7280;vertical-align:top;border-top:1px solid #f3f4f6;">Datos conocidos</td><td style="padding:6px 0;color:#111827;border-top:1px solid #f3f4f6;">{{known_info}}</td></tr>
+              <tr><td style="padding:6px 0;color:#6b7280;vertical-align:top;border-top:1px solid #f3f4f6;border-bottom:1px solid #f3f4f6;">Preguntar</td><td style="padding:6px 0;color:#111827;font-weight:500;border-top:1px solid #f3f4f6;border-bottom:1px solid #f3f4f6;">{{missing_questions}}</td></tr>
+            </table>
+          </td>
+        </tr>
 
-    <!-- Botón de respuesta -->
-    <div style="text-align: center; margin-bottom: 30px;">
-        <a href="mailto:{{user_email}}?subject=Respuesta%20a%20tu%20consulta%20-%20BryTech%20Solutions" style="background: linear-gradient(135deg, #00d2ff 0%, #0088cc 100%); color: #000000; font-weight: 700; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-size: 14px; display: inline-block;">
-            ✉️ Responder a {{user_name}}
-        </a>
-    </div>
+        <!-- Acción -->
+        <tr>
+          <td style="padding:28px 32px 32px 32px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td style="background-color:#0d131c;border-radius:6px;">
+                  <a href="mailto:{{user_email}}?subject=Tu%20solicitud%20en%20BryTech%20Solutions" style="display:inline-block;padding:11px 22px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">Responder a {{user_name}}</a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
 
-    <!-- Footer -->
-    <div style="text-align: center; border-top: 1px solid #1a1a24; padding-top: 20px;">
-        <p style="color: #717182; font-size: 12px; margin: 0 0 6px 0;">Recibido {{fecha}} desde <a href="https://brygp-solutions.vercel.app" style="color: #00d2ff; text-decoration: none; font-weight: 600;">brygp-solutions.vercel.app</a> · también quedó en tu Google Sheet.</p>
-        <p style="color: #4b4b5c; font-size: 11px; margin: 0;">Santiago de Querétaro, Qro. • © 2026 BryTech Solutions</p>
-    </div>
-
-</div>
+      <!-- Pie -->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
+        <tr>
+          <td style="padding:16px 8px 0 8px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.5;color:#9ca3af;text-align:center;">
+            Recibido {{fecha}} desde brygp-solutions.vercel.app. El lead también quedó registrado en Google Sheets.
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>

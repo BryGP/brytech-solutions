@@ -45,6 +45,8 @@ const AI_SERVICES = new Set(['Desarrollo de Software', 'Otro']);
 /** Servicios en los que el cliente recibe un rango preliminar. */
 const ESTIMATE_SERVICES = new Set(['Desarrollo de Software']);
 
+const COMPLEXITY_ES = { simple: 'baja', medium: 'media', complex: 'alta' };
+
 const fmt = (n) => Number(n).toLocaleString('es-MX', { maximumFractionDigits: 0 });
 
 function deny(res, status, message) {
@@ -139,7 +141,9 @@ async function processLead(lead) {
     service_type: lead.servicio,
     message: lead.descripcion,
     reply_to: lead.email,
-    fecha,
+    fecha: new Date(fecha).toLocaleString('es-MX', {
+      timeZone: 'America/Mexico_City', dateStyle: 'medium', timeStyle: 'short',
+    }),
   };
 
   const tasks = [
@@ -163,7 +167,7 @@ async function processLead(lead) {
       ...common,
       ai_summary: i?.summary ?? 'Sin análisis de IA (servicio no aplica o el análisis falló).',
       project_type: i?.projectType ?? '—',
-      complexity: i?.complexity ?? '—',
+      complexity: COMPLEXITY_ES[i?.complexity] ?? i?.complexity ?? '—',
       features: (i?.features ?? []).join(', ') || '—',
       future_features: (i?.futureFeatures ?? []).join(', ') || '—',
       undecided_features: (i?.undecidedFeatures ?? []).join(', ') || '—',

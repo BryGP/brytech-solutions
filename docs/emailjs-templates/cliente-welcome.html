@@ -1,78 +1,74 @@
-<div style="background-color: #08080c; color: #ffffff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 35px 20px; max-width: 600px; margin: 0 auto; border-radius: 14px; border: 1px solid #1f1f2e;">
+<!-- BryTech Solutions · Template "Welcome" (correo al cliente) -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f4f6;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:8px;">
 
-    <!-- Saludo inicial -->
-    <div style="text-align: left; margin-bottom: 25px;">
-        <h2 style="color: #ffffff; font-size: 24px; font-weight: 700; margin: 0;">
-            ¡Hola, <span style="color: #00d2ff;">{{user_name}}</span>! 👋
-        </h2>
-        <p style="color: #8f90a6; font-size: 15px; margin-top: 8px; line-height: 1.5;">
-            Gracias por ponerte en contacto con <strong>BryTech Solutions</strong>.
-        </p>
-    </div>
-
-    <!-- Tarjeta de servicio -->
-    <div style="background: linear-gradient(135deg, rgba(0, 210, 255, 0.15) 0%, rgba(157, 80, 187, 0.2) 100%); border: 1px solid rgba(0, 210, 255, 0.3); padding: 22px; border-radius: 12px; margin-bottom: 20px; text-align: center;">
-        <p style="margin: 0; font-weight: 600; font-size: 14px; color: #b3b3c2; text-transform: uppercase; letter-spacing: 0.5px;">
-            Recibí tu solicitud sobre:
-        </p>
-        <p style="margin: 8px 0; font-size: 20px; font-weight: 800; color: #00d2ff; letter-spacing: 0.5px;">
-            "{{service_type}}"
-        </p>
-        <p style="margin: 8px 0 0 0; font-size: 13px; color: #e0e0eb; line-height: 1.5;">
-            Revisaré tus requerimientos personalmente y me comunicaré contigo lo antes posible.
-        </p>
-    </div>
-
-    <!-- NUEVO: Estimado preliminar -->
-    <div style="background-color: #111118; padding: 20px 22px; border-radius: 10px; border: 1px solid #1a1a24; border-left: 4px solid #9d50bb; margin-bottom: 20px;">
-        <p style="margin: 0 0 10px 0; font-size: 12px; color: #9d50bb; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">
-            📋 Primer vistazo a tu proyecto
-        </p>
-        <p style="margin: 0; font-size: 14px; color: #e0e0eb; line-height: 1.6;">
-            {{estimate_text}}
-        </p>
-        {{#missing_questions}}
-        <p style="margin: 14px 0 0 0; font-size: 13px; color: #b3b3c2; line-height: 1.6; border-top: 1px dashed #2a2a3d; padding-top: 12px;">
-            💡 {{missing_questions}}
-        </p>
-        {{/missing_questions}}
-    </div>
-
-    <!-- Contacto directo -->
-    <div style="background-color: #111118; padding: 20px; border-radius: 10px; border: 1px solid #1f1f2e; margin-bottom: 25px;">
-        <p style="margin: 0 0 15px 0; font-size: 12px; color: #00d2ff; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">
-            ⚡ ¿Tu requerimiento es urgente?
-        </p>
-        <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
-            <tr>
-                <td style="padding-bottom: 12px;">
-                    <a href="https://wa.me/525555068830?text=Hola%20Bryan%2C%20acabo%20de%20llenar%20el%20formulario%20web." style="color: #25D366; text-decoration: none; font-size: 15px; font-weight: 600; display: inline-block;">
-                        💬 Escríbeme por WhatsApp: <span style="color: #ffffff; text-decoration: underline; margin-left: 4px;">55 5506 8830</span>
-                    </a>
+        <!-- Encabezado -->
+        <tr>
+          <td style="background-color:#0d131c;border-radius:8px 8px 0 0;padding:20px 32px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td style="width:14px;height:14px;background-color:#0bc5ea;font-size:0;line-height:0;">&nbsp;</td>
+                <td style="padding-left:10px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;color:#ffffff;font-weight:700;letter-spacing:0.2px;">
+                  BryTech <span style="font-weight:400;color:#9ca3af;">Solutions</span>
                 </td>
-            </tr>
-            <tr>
-                <td>
-                    <a href="mailto:bryanalejandroprog17@gmail.com" style="color: #00d2ff; text-decoration: none; font-size: 15px; font-weight: 600; display: inline-block;">
-                        ✉️ Correo directo: <span style="color: #ffffff; text-decoration: underline; margin-left: 4px;">bryanalejandroprog17@gmail.com</span>
-                    </a>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Cuerpo -->
+        <tr>
+          <td style="padding:36px 32px 8px 32px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111827;font-size:15px;line-height:1.65;">
+            <p style="margin:0 0 16px 0;">Hola {{user_name}},</p>
+            <p style="margin:0 0 16px 0;">Gracias por escribirme. Recibí tu solicitud sobre <strong>{{service_type}}</strong> y ya la estoy revisando con calma.</p>
+          </td>
+        </tr>
+
+        <!-- Estimado preliminar -->
+        <tr>
+          <td style="padding:8px 32px 8px 32px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;">
+              <tr>
+                <td style="padding:20px 22px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+                  <p style="margin:0 0 8px 0;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#6b7280;">Primer vistazo a tu proyecto</p>
+                  <p style="margin:0;font-size:15px;line-height:1.6;color:#111827;">{{estimate_text}}</p>
+                  {{#missing_questions}}
+                  <p style="margin:14px 0 0 0;padding-top:14px;border-top:1px solid #e5e7eb;font-size:14px;line-height:1.6;color:#4b5563;">{{missing_questions}}</p>
+                  {{/missing_questions}}
                 </td>
-            </tr>
-        </table>
-    </div>
+              </tr>
+            </table>
+          </td>
+        </tr>
 
-    <!-- Firma -->
-    <div style="margin-top: 30px; border-top: 1px solid #1a1a24; padding-top: 20px;">
-        <p style="margin: 0; font-weight: 700; font-size: 15px; color: #ffffff;">Bryan GP</p>
-        <p style="margin: 3px 0; color: #00d2ff; font-size: 13px; font-weight: 500;">Ingeniero en Sistemas | BryTech Solutions</p>
-        <p style="margin: 4px 0 0 0; color: #6e6e82; font-size: 12px; font-style: italic;">"Tu tech, a tu manera" 🚀</p>
-    </div>
+        <tr>
+          <td style="padding:24px 32px 8px 32px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111827;font-size:15px;line-height:1.65;">
+            <p style="margin:0 0 16px 0;">Te escribo en cuanto termine de revisarlo para platicar los detalles. Si es urgente, puedes responder directamente a este correo o escribirme por <a href="https://wa.me/525555068830" style="color:#0891b2;text-decoration:underline;">WhatsApp al 55 5506 8830</a>.</p>
+            <p style="margin:0 0 4px 0;">Saludos,</p>
+          </td>
+        </tr>
 
-    <!-- Footer -->
-    <div style="text-align: center; margin-top: 25px;">
-        <a href="https://brygp-solutions.vercel.app" style="color: #555566; font-size: 11px; text-decoration: none;">
-            brygp-solutions.vercel.app • Santiago de Querétaro, Qro.
-        </a>
-    </div>
+        <!-- Firma -->
+        <tr>
+          <td style="padding:4px 32px 32px 32px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+            <p style="margin:0;font-size:15px;font-weight:600;color:#111827;">Bryan González</p>
+            <p style="margin:2px 0 0 0;font-size:13px;color:#6b7280;">Ingeniero en Sistemas · BryTech Solutions</p>
+            <p style="margin:2px 0 0 0;font-size:13px;"><a href="https://brygp-solutions.vercel.app" style="color:#0891b2;text-decoration:none;">brygp-solutions.vercel.app</a></p>
+          </td>
+        </tr>
+      </table>
 
-</div>
+      <!-- Pie -->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+        <tr>
+          <td style="padding:16px 8px 0 8px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.5;color:#9ca3af;text-align:center;">
+            Recibes este correo porque enviaste el formulario de contacto de BryTech Solutions.<br>
+            Santiago de Querétaro, México
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
