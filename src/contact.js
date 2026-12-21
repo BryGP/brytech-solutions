@@ -28,7 +28,12 @@
    VITE_TURNSTILE_SITE_KEY environment variable in Vercel.
    ============================================================ */
 // Public key (safe to commit). The env var can override it.
-const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || '0x4AAAAAAG2mm2td-HpLF8VT';
+// Set VITE_TURNSTILE_DISABLED=1 in Vercel to switch the anti-bot check off
+// (the server reads the same variable). Requires a redeploy.
+const TURNSTILE_DISABLED = ['1', 'true'].includes(String(import.meta.env.VITE_TURNSTILE_DISABLED || '').toLowerCase());
+const TURNSTILE_SITE_KEY = TURNSTILE_DISABLED
+  ? ''
+  : (import.meta.env.VITE_TURNSTILE_SITE_KEY || '0x4AAAAAAG2mm2td-HpLF8VT');
 const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
 let turnstileWidgetId = null;

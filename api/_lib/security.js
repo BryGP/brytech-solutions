@@ -75,6 +75,13 @@ export function clientIp(req) {
  * @returns {Promise<{ok: boolean, reason?: string}>}
  */
 export async function verifyTurnstile(token, ip) {
+  // Interruptor temporal: VITE_TURNSTILE_DISABLED=1 apaga la verificación
+  // (el frontend lee la misma variable y deja de mostrar el widget).
+  if (['1', 'true'].includes(String(process.env.VITE_TURNSTILE_DISABLED ?? '').toLowerCase())) {
+    console.warn('[security] Turnstile desactivado por VITE_TURNSTILE_DISABLED.');
+    return { ok: true, reason: 'disabled' };
+  }
+
   const secret = env('TURNSTILE_SECRET_KEY');
 
   if (!secret) {

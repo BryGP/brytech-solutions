@@ -84,6 +84,8 @@ VARIABLES DE ENTORNO (Vercel → Settings → Environment Variables)
   EMAILJS_SERVICE_ID           Email Services → ID del servicio
   EMAILJS_CLIENT_TEMPLATE_ID   template de confirmación al cliente
   EMAILJS_OWNER_TEMPLATE_ID    template nuevo de aviso para Bryan
+  VITE_TURNSTILE_DISABLED      (temporal) 1 = apaga Turnstile en frontend y servidor;
+                               bórrala y haz Redeploy para volver a activarlo
   ALLOWED_ORIGINS              (opcional) dominios extra, separados por coma
 
   Cualquier variable también se lee con sufijo 2 (TURNSTILE_SECRET_KEY2,

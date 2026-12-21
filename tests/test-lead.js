@@ -253,3 +253,15 @@ test('acepta variables con sufijo 2 (p. ej. TURNSTILE_SECRET_KEY2)', async () =>
     delete process.env.TURNSTILE_SECRET_KEY2;
   }
 });
+
+test('VITE_TURNSTILE_DISABLED=1 omite Turnstile (interruptor temporal)', async () => {
+  turnstileOk = false;
+  process.env.VITE_TURNSTILE_DISABLED = '1';
+  try {
+    const res = await send(validBody());
+    assert.equal(res.statusCode, 200);
+    assert.ok(!calls.some((c) => c.url.includes('turnstile')));
+  } finally {
+    delete process.env.VITE_TURNSTILE_DISABLED;
+  }
+});
